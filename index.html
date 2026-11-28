@@ -18,6 +18,7 @@
   li a:hover,li a:focus-visible{border-color:var(--gold);background:rgba(182,154,101,.14)}
   li span{opacity:.5}
   small{color:var(--gold);font-weight:600;white-space:nowrap}
+  .cp{display:flex;gap:8px;align-items:center;margin:6px 4px 0;font-size:13px}.cp code{flex:1;overflow:auto;white-space:nowrap;opacity:.85}.cp button{padding:4px 10px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--ivory);cursor:pointer}
   .note{margin-top:28px;font-size:14px;opacity:.7;text-align:center}
 </style>
 </head>
@@ -31,10 +32,12 @@
 </main>
 <script src="shared/rasikh.js"></script>
 <script>
-  const built = ['intro', 'admissions', 'town', 'knowledge'];
+  const built = ['intro', 'admissions', 'academic', 'campus', 'town', 'knowledge', 'screening', 'interview', 'records'];
+  const base = location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '');
   document.getElementById('list').innerHTML = Rasikh.PATH.map(p => built.includes(p.id)
-    ? `<li><a href="${p.id}/">${p.title}<small>Step ${p.step} · ${p.stage}</small></a></li>`
+    ? `<li><a href="${p.id}/">${p.title}<small>Step ${p.step} · ${p.stage}</small></a><div class="cp"><code>${base}${p.id}/</code><button type="button" data-u="${base}${p.id}/">📋 Copy</button></div></li>`
     : `<li><span>${p.title}<small>Coming soon</small></span></li>`).join('');
+  document.getElementById('list').addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (!b) return; navigator.clipboard.writeText(b.dataset.u).then(() => { b.textContent = '✔ Copied'; setTimeout(() => b.textContent = '📋 Copy', 1500); }); });
 </script>
 </body>
 </html>
