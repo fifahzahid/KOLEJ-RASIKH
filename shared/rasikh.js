@@ -103,14 +103,41 @@ function anyName() {
 }
 let devMem = '';
 function deviceId() { let d = read('kolejRasikh.device') || devMem; if (!d) { d = devMem = Math.random().toString(36).slice(2, 10); write('kolejRasikh.device', d); } return d; }
+/* the 4 classes (houses) of Kolej Rasikh */
+const HOUSES = [
+  { id: '6 Arif', em: '🦉', color: '#3f7bd9', light: '#cfe0ff', motto: 'Wise' },
+  { id: '6 Bestari', em: '📜', color: '#2c9a5a', light: '#cdf2dc', motto: 'Brilliant' },
+  { id: '6 Cendekia', em: '🔭', color: '#8e5bd6', light: '#e6d9ff', motto: 'Scholarly' },
+  { id: '6 Dinamik', em: '⚡', color: '#e0614f', light: '#ffd9d2', motto: 'Energetic' }
+];
+const clsNow = () => { const s = read(K.student) || {}; return s.cls || read('kolejRasikh.cls') || ''; };
+/* ask "Which class are you in?" once, when a result is about to be sent without a class */
+let asking = false;
+function askClass(done) {
+  if (asking || !document.body) return; asking = true;
+  const o = document.createElement('div');
+  o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Which class are you in?');
+  o.style.cssText = 'position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,12,24,.78);font-family:system-ui,sans-serif';
+  o.innerHTML = '<div style="width:min(440px,100%);padding:20px;border-radius:18px;background:#172B49;color:#F7F3E9;border:3px solid #B69A65;box-shadow:0 20px 50px rgba(0,0,0,.5);text-align:center">' +
+    '<div style="font:800 21px/1.2 system-ui,sans-serif;color:#E9DFC9">🏫 Which class are you in?</div><div style="margin:6px 0 14px;font:600 14px/1.4 system-ui,sans-serif;opacity:.85">So your score goes to the right class.</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' + HOUSES.map(h => '<button type="button" data-c="' + h.id + '" style="min-height:70px;border-radius:14px;border:0;background:' + h.color + ';color:#fff;font:800 18px/1.1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3)"><span style="font-size:26px">' + h.em + '</span><br>' + h.id + '</button>').join('') + '</div>' +
+    '<button type="button" data-c="" style="margin-top:12px;background:none;border:0;color:#E9DFC9;opacity:.7;font:600 13px system-ui,sans-serif;text-decoration:underline;cursor:pointer">Skip</button></div>';
+  o.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; if (b.dataset.c) write('kolejRasikh.cls', b.dataset.c); o.remove(); asking = false; done(b.dataset.c); });
+  document.body.appendChild(o);
+}
 function send(row) {
   if (!SETTINGS.sheetUrl) return;
-  const s = read(K.student) || {};
   const full = Object.assign({
-    time: now(), name: anyName(), cls: s.cls || read('kolejRasikh.cls') || '', device: deviceId()
+    time: now(), name: anyName(), cls: clsNow(), device: deviceId()
   }, row);
   const b = read(K.outbox) || []; b.push(full);
-  if (write(K.outbox, b.slice(-200)) && (read(K.outbox) || []).length) { flush(); return; }
+  if (write(K.outbox, b.slice(-200)) && (read(K.outbox) || []).length) {
+    if (!full.cls && !read('kolejRasikh.clsAsked')) {
+      askClass(c => { write('kolejRasikh.clsAsked', 1); const box = read(K.outbox) || []; box.forEach(r => { if (!r.cls && c) r.cls = c; if (!r.name) r.name = anyName(); }); write(K.outbox, box); flush(); });
+      return;
+    }
+    flush(); return;
+  }
   // no storage here (strict embed): send straight away
   if (window.fetch) fetch(SETTINGS.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(full) }).catch(() => {});
 }
@@ -118,6 +145,17 @@ function send(row) {
 /* ---------------------------------------------------------------------
    Public helpers — every page uses these
    --------------------------------------------------------------------- */
+/* a small reminder on every page until the pupil has a student card */
+function enrolNudge() {
+  if (!document.body || document.getElementById('rkEnrol') || read(K.student)) return;
+  try { if (sessionStorage.getItem('rkEnrolHide')) return; } catch (e) {}
+  const d = document.createElement('div'); d.id = 'rkEnrol';
+  d.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);padding:8px 8px 8px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd27a,#f2a93b);color:#3b1d00;font:800 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.35)';
+  d.innerHTML = '<span>🪪 Not enrolled yet?</span><a href="#" style="padding:7px 12px;border-radius:999px;background:#172B49;color:#ffd27a;text-decoration:none;white-space:nowrap">Enrol at Admissions ▶</a><button type="button" aria-label="Hide" style="border:0;background:none;color:#3b1d00;font:800 16px system-ui;cursor:pointer;padding:2px 6px">✕</button>';
+  d.querySelector('button').onclick = () => { d.remove(); try { sessionStorage.setItem('rkEnrolHide', '1'); } catch (e) {} };
+  Rasikh.link(d.querySelector('a'), 'admissions');
+  document.body.appendChild(d);
+}
 const listeners = [];
 window.addEventListener('storage', e => { if (e.key && e.key.indexOf('kolejRasikh.') === 0) listeners.forEach(fn => { try { fn(e.key); } catch (x) {} }); });
 window.addEventListener('online', flush);
@@ -136,6 +174,8 @@ const Rasikh = {
   setClass(c) { c = String(c || '').trim().slice(0, 20); if (c) write('kolejRasikh.cls', c); return c; },
   className() { const s = read(K.student); return (s && s.cls) || read('kolejRasikh.cls') || ''; },
   sheet() { return SETTINGS.sheetUrl; },
+  HOUSES,
+  house(c) { return HOUSES.find(h => h.id === c) || null; },
   hasCard() { return !!read(K.student); },
 
   /* Progress -------------------------------------------------------- */
@@ -145,6 +185,7 @@ const Rasikh = {
   visit(id) {                                                // call once when a page opens
     const p = progress(), pg = p.pages[id] || (p.pages[id] = { visits: 0, first: now() });
     pg.visits = (pg.visits || 0) + 1; pg.last = now(); write(K.progress, p);
+    if (id !== 'intro' && id !== 'admissions' && id !== 'records' && !read(K.student)) setTimeout(() => enrolNudge(), 1500);
     return pg;
   },
 

@@ -240,6 +240,27 @@ h2.ttl{margin:4px 0 2px;font:800 clamp(24px,4.4vw,38px)/1.1 var(--serif);color:v
 .pillx.live{border-color:#4cc38a;color:#9ff0c3}.pillx.sample{border-color:#f2b54b;color:#ffd58a;background:rgba(242,181,75,.12)}
 .bar select,.bar button{min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid rgba(217,192,138,.5);background:var(--navy);color:var(--ivory);font:700 14px/1 var(--sans)}
 .sw{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 var(--sans)}
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 10px}
+.ctab{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px 4px;border-radius:14px;border:2px solid var(--hc,#B69A65);background:rgba(255,255,255,.04);color:var(--ivory);font:800 15px/1 var(--game);transition:transform .15s}
+.ctab i{font-style:normal;font-size:20px}
+.ctab b{min-width:22px;padding:2px 6px 1px;border-radius:999px;background:rgba(255,255,255,.12);font:800 12px/1.2 var(--sans)}
+.ctab:hover{transform:translateY(-2px)}
+.ctab[aria-pressed=true]{background:var(--hc,#B69A65);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.ctab.all{--hc:#B69A65}.ctab.all[aria-pressed=true]{color:var(--navy2)}
+.hb2{display:inline-block;margin-left:6px;padding:2px 8px 1px;border-radius:999px;background:var(--hc,#555);color:#fff;font:800 11px/1.3 var(--sans);vertical-align:middle;white-space:nowrap}
+.cup{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:760px;margin:0 auto 12px}
+@media (max-width:640px){.cup{grid-template-columns:1fr 1fr}}
+.cupc{position:relative;padding:12px 8px 10px;border-radius:14px;background:linear-gradient(180deg,var(--hc),rgba(0,0,0,.25));text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.cupc .r{position:absolute;top:6px;left:8px;font:400 18px/1 var(--impact);opacity:.85}
+.cupc i{font-style:normal;font-size:30px;display:block}
+.cupc b{display:block;font:800 16px/1.15 var(--game)}
+.cupc .v{display:block;margin-top:4px;font:800 22px/1 var(--game)}
+.cupc small{display:block;font:700 11.5px/1.3 var(--sans);opacity:.9}
+.cupc.first{box-shadow:0 0 0 3px #ffd36b,0 4px 0 rgba(0,0,0,.35)}
+.cupc.first::after{content:"🏆";position:absolute;top:-14px;right:-6px;font-size:28px}
+.find .hbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
+.find .hbtns button{min-height:40px;padding:4px 12px;border-radius:12px;border:2px solid var(--hc);background:rgba(255,255,255,.04);color:var(--ivory);font:800 14px/1 var(--game)}
+.find .hbtns button[aria-pressed=true]{background:var(--hc);color:#fff}
 .panel{display:none}.panel.on{display:block;animation:fadeUp .35s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .card{padding:16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(217,192,138,.3);margin-bottom:12px}
@@ -340,9 +361,9 @@ table.rec th{color:var(--gold-l);font:800 12px/1.2 var(--sans);letter-spacing:1p
     <button role="tab" id="t-cl" aria-controls="p-cl" aria-selected="false">🏫 Class Results</button>
     <button role="tab" id="t-pr" aria-controls="p-pr" aria-selected="false">🧒 Class Profile</button>
   </div>
+  <div class="ctabs" id="ctabs" role="group" aria-label="Choose a class"></div>
   <div class="bar" id="bar">
     <span class="pillx" id="src">⏳ Loading results…</span>
-    <label class="sw" for="clsSel">Class <select id="clsSel"><option value="">All classes</option></select></label>
     <button type="button" id="refresh">🔄 Refresh</button>
     <label class="sw"><input type="checkbox" id="sampleSw"> Show sample data</label>
   </div>
@@ -430,6 +451,10 @@ addEventListener('pointerdown', () => Sound.ensure(), { capture: true, once: tru
 /* ---------- the pages that give scores ---------- */
 const STN = [['campus', '🗺️', 'Campus Challenge', null], ['town', '🏘️', 'Rasikh Town', 'Reading'], ['knowledge', '🏛️', 'Knowledge Hall', 'Writing'], ['screening', '🎬', 'Screening Room', 'Listening'], ['interview', '🎤', 'Interview Chamber', 'Speaking']];
 const JOBS = { pilot: '👨‍✈️', 'police officer': '👮', gardener: '🌱', vet: '🐶', doctor: '🩺', chef: '👨‍🍳', firefighter: '🚒', farmer: '🚜', lawyer: '⚖️' };
+const HOUSES = (R && R.HOUSES) || [{ id: '6 Arif', em: '🦉', color: '#3f7bd9' }, { id: '6 Bestari', em: '📜', color: '#2c9a5a' }, { id: '6 Cendekia', em: '🔭', color: '#8e5bd6' }, { id: '6 Dinamik', em: '⚡', color: '#e0614f' }];
+const houseOf = c => HOUSES.find(h => h.id.toLowerCase() === String(c || '').trim().toLowerCase());
+const hBadge = c => { const h = houseOf(c); return h ? `<span class="hb2" style="--hc:${h.color}">${h.em} ${esc(h.id)}</span>` : (c ? `<span class="hb2">${esc(c)}</span>` : ''); };
+let curCls = '';
 const starsOf = p => p == null ? 0 : p >= 85 ? 3 : p >= 65 ? 2 : p >= 40 ? 1 : 0;
 const title = s => String(s || '').trim().toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 
@@ -453,7 +478,7 @@ function sampleRows() {
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const jobs = Object.keys(JOBS), rows = [], base = Date.now() - 6 * 864e5;
   names.forEach((n, i) => {
-    const skill = .45 + rnd() * .55, cls = i % 2 ? '6 Bestari' : '6 Cemerlang';
+    const skill = .45 + rnd() * .55, cls = HOUSES[i % 4].id;
     STN.forEach(([id], k) => {
       if (rnd() < .12 && k > 1) return;
       const total = { campus: 8, town: 16, knowledge: 20, screening: 24, interview: 14 }[id];
@@ -470,10 +495,10 @@ function sampleRows() {
 /* ---------- turning rows into pupils ---------- */
 function rowsNow() { return useSample ? sampleRows() : LIVE; }
 function pupils(rows) {
-  const cf = $('#clsSel').value, map = {};
+  const cf = curCls, map = {};
   rows.forEach(r => {
     const page = String(r.Page || '').toLowerCase(); if (!STN.some(s => s[0] === page)) return;
-    const cls = String(r.Class || '').trim(); if (cf && cls !== cf) return;
+    const hz = houseOf(r.Class), cls = hz ? hz.id : String(r.Class || '').trim(); if (cf && cls !== cf) return;
     const nm = title(r.Name || 'Guest'), key = nm.toLowerCase() + '|' + cls.toLowerCase();
     const p = map[key] || (map[key] = { name: nm, cls, pages: {}, last: '', tries: 0 });
     const pct = r.Percent !== '' && r.Percent != null ? +r.Percent : (r.Total ? Math.round(r.Score / r.Total * 100) : null);
@@ -490,7 +515,17 @@ function pupils(rows) {
   list.forEach((p, i) => p.rank = i + 1);
   return list;
 }
-function classes(rows) { return [...new Set(rows.map(r => String(r.Class || '').trim()).filter(Boolean))].sort(); }
+function drawCtabs(rows) {
+  const all = pupils0(rows), cnt = c => all.filter(p => p.cls === c).length;
+  $('#ctabs').innerHTML = `<button type="button" class="ctab all" data-c="" aria-pressed="${!curCls}">🏫 All classes <b>${all.length}</b></button>` + HOUSES.map(h => `<button type="button" class="ctab" data-c="${h.id}" style="--hc:${h.color}" aria-pressed="${curCls === h.id}"><i>${h.em}</i>${esc(h.id)} <b>${cnt(h.id)}</b></button>`).join('');
+}
+function pupils0(rows) { const k = curCls; curCls = ''; const l = pupils(rows); curCls = k; return l; }
+/* House Cup: average points per pupil in each class */
+function cupHTML(all) {
+  const cup = HOUSES.map(h => { const ps = all.filter(p => p.cls === h.id); return { h, n: ps.length, avg: ps.length ? Math.round(ps.reduce((s, p) => s + p.points, 0) / ps.length) : 0, stars: ps.reduce((s, p) => s + p.stars, 0) }; }).sort((a, b) => b.avg - a.avg);
+  if (!cup.some(c => c.n)) return '';
+  return `<h3 style="text-align:center">🏆 House Cup · which class is winning?</h3><div class="cup">${cup.map((c, i) => `<div class="cupc${i === 0 && c.n ? ' first' : ''}" style="--hc:${c.h.color}"><span class="r">${i + 1}</span><i>${c.h.em}</i><b>${esc(c.h.id)}</b><span class="v">${c.avg}</span><small>avg points · ${c.n} pupil${c.n === 1 ? '' : 's'} · ⭐ ${c.stars}</small></div>`).join('')}</div>`;
+}
 
 /* ---------- host lines ---------- */
 const LINES = {
@@ -507,18 +542,20 @@ function drawLB(list) {
   const el = $('#p-lb');
   if (!list.length) { el.innerHTML = `<div class="card empty">No results yet. 🌱<br>Play Rasikh Town, Knowledge Hall, Screening Room or the Interview Chamber, and your name appears here!</div>`; return; }
   const top = list.slice(0, 3), me = meKey();
-  const pod = (p, c) => p ? `<div class="pod ${c}">${c === 'p1' ? '<div class="crown">👑</div>' : ''}<div class="av">${esc(p.name[0] || '?')}</div><div class="nm">${esc(p.name)}</div><div class="pt">${p.points} pts · ⭐ ${p.stars}</div><div class="blk">${c[1]}</div></div>` : '<div></div>';
-  el.innerHTML = `<div class="card"><div class="podium">${pod(top[1], 'p2')}${pod(top[0], 'p1')}${pod(top[2], 'p3')}</div>
-    <ol class="lb">${list.slice(3, 15).map(p => `<li class="${p.name.toLowerCase() === me ? 'me' : ''}"><span class="rk">${p.rank}</span><span>${esc(p.name)}${p.cls ? `<span class="cl">${esc(p.cls)}</span>` : ''}</span><span class="st">⭐ ${p.stars}</span><span class="pt">${p.points} pts</span></li>`).join('')}</ol>
+  const pod = (p, c) => p ? `<div class="pod ${c}">${c === 'p1' ? '<div class="crown">👑</div>' : ''}<div class="av">${esc(p.name[0] || '?')}</div><div class="nm">${esc(p.name)}</div>${hBadge(p.cls)}<div class="pt">${p.points} pts · ⭐ ${p.stars}</div><div class="blk">${c[1]}</div></div>` : '<div></div>';
+  el.innerHTML = `${!curCls ? `<div class="card">${cupHTML(list)}</div>` : ''}<div class="card">${curCls ? `<h3 style="text-align:center">${houseOf(curCls).em} ${esc(curCls)} leaderboard</h3>` : ''}<div class="podium">${pod(top[1], 'p2')}${pod(top[0], 'p1')}${pod(top[2], 'p3')}</div>
+    <ol class="lb">${list.slice(3, 15).map(p => `<li class="${p.name.toLowerCase() === me ? 'me' : ''}"><span class="rk">${p.rank}</span><span>${esc(p.name)}${hBadge(p.cls)}</span><span class="st">⭐ ${p.stars}</span><span class="pt">${p.points} pts</span></li>`).join('')}</ol>
     <p class="note">🏅 Points = best % on each of the 5 places (max 500). ⭐ = stars earned (max 15). Only first names are shown.${list.length > 15 ? ` · ${list.length - 15} more pupils are on the board. Keep playing!` : ''}</p></div>`;
 }
 /* ---------- 👤 my record ---------- */
-let lastFind = '';
+let lastFind = '', lastCls = '';
 function drawMe(list) {
   const el = $('#p-me');
   const guess = lastFind || (R && R.name && R.name()) || '';
-  el.innerHTML = `<form class="find" id="fd"><input id="fn" placeholder="Your first name" maxlength="30" value="${esc(guess)}" aria-label="Your first name"><input id="fc" class="cls" placeholder="Class (optional)" maxlength="20" aria-label="Class"><button class="okb" type="submit">🔍 Open my record</button></form><div id="repBox"></div>`;
+  const myCls = lastCls || (R && R.className && R.className()) || '';
+  el.innerHTML = `<form class="find" id="fd"><input id="fn" placeholder="Your first name" maxlength="30" value="${esc(guess)}" aria-label="Your first name"><input type="hidden" id="fc" value="${esc(myCls)}"><div class="hbtns" id="fcb">${HOUSES.map(h => `<button type="button" data-c="${h.id}" style="--hc:${h.color}" aria-pressed="${myCls === h.id}">${h.em} ${esc(h.id)}</button>`).join('')}</div><button class="okb" type="submit">🔍 Open my record</button></form><div id="repBox"></div>`;
   $('#fd').addEventListener('submit', e => { e.preventDefault(); lastFind = $('#fn').value.trim(); Sound.sfx('chime'); showRep(list); });
+  $('#fcb').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; $$('#fcb button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(on)); $('#fc').value = lastCls = on ? b.dataset.c : ''; Sound.sfx('blip'); if ($('#fn').value.trim()) showRep(list); });
   if (guess) showRep(list);
 }
 function showRep(list) {
@@ -528,8 +565,8 @@ function showRep(list) {
   if (!p) { box.innerHTML = `<div class="card empty">No record for “${esc($('#fn').value)}” yet. 🤔<br>Finish a game first (use the same name), then tap 🔄 Refresh.</div>`; return; }
   const iv = p.pages.interview && p.pages.interview.ex || {}, job = iv.dreamJob || '';
   const nextS = STN.find(([id]) => !p.pages[id]);
-  box.innerHTML = `<div class="rep"><div class="hd"><img src="${A('logo')}" alt=""><div><small>KOLEJ RASIKH · STUDENT RECORD</small><b>${esc(p.name)}</b><small>${p.cls ? esc(p.cls) + ' · ' : ''}Unit 4: Cool Jobs</small></div></div>
-    <div class="big3"><div><b>#${p.rank}</b><small>Rank of ${list.length}</small></div><div><b>${p.points}</b><small>Points / 500</small></div><div><b>⭐ ${p.stars}</b><small>Stars / 15</small></div></div>
+  box.innerHTML = `<div class="rep"><div class="hd"><img src="${A('logo')}" alt=""><div><small>KOLEJ RASIKH · STUDENT RECORD</small><b>${esc(p.name)}</b><small>Unit 4: Cool Jobs</small>${hBadge(p.cls)}</div></div>
+    <div class="big3"><div><b>#${p.rank}</b><small>Rank of ${list.length}${curCls ? ' in ' + esc(curCls) : ''}</small></div><div><b>${p.points}</b><small>Points / 500</small></div><div><b>⭐ ${p.stars}</b><small>Stars / 15</small></div></div>
     <div class="stations">${STN.map(([id, ic, nm, sk]) => { const g = p.pages[id]; return `<div class="stn${g ? ' done' : ''}"><i>${ic}</i><b>${esc(nm)}</b><div class="st">${g ? '★'.repeat(g.stars) + '☆'.repeat(3 - g.stars) : '☆☆☆'}</div><small>${g ? `Best: ${g.best == null ? '✔' : g.best + '%'} · ${g.tries} ${g.tries > 1 ? 'tries' : 'try'}` : 'Not yet'}${sk ? ' · ' + sk : ''}</small></div>`; }).join('')}</div>
     ${job ? `<div class="dj">🌟 Dream job: ${JOBS[job] || '🌟'} <b>${esc(title(job))}</b>${iv.reason ? ' · because ' + esc(iv.reason).replace(/^I /, 'I ') : ''}</div>` : ''}
     <div class="nextb">${nextS ? `<a class="big" href="#" id="goN">Next: ${nextS[1]} ${esc(nextS[2])} ▶</a>` : '<span class="big" style="animation:none">🎓 All places finished!</span>'}</div></div>`;
@@ -540,7 +577,7 @@ const bars = (rows, cls) => `<div class="hb">${rows.map(([l, v, max, txt]) => `<
 function drawCL(list, rows) {
   const el = $('#p-cl');
   if (!list.length) { el.innerHTML = `<div class="card empty">No class results yet. Turn on “Show sample data” to preview the dashboard.</div>`; return; }
-  const cf = $('#clsSel').value, rws = rows.filter(r => STN.some(s => s[0] === String(r.Page).toLowerCase()) && (!cf || String(r.Class || '').trim() === cf));
+  const cf = curCls, rws = rows.filter(r => STN.some(s => s[0] === String(r.Page).toLowerCase()) && (!cf || (houseOf(r.Class) || {}).id === cf));
   const avg = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : 0;
   const per = STN.map(([id, ic, nm, sk]) => { const ps = list.filter(p => p.pages[id]); const b = ps.map(p => p.pages[id].best).filter(v => v != null); return { id, ic, nm, sk, n: ps.length, avg: avg(b), b }; });
   const allDone = list.filter(p => STN.slice(1).every(([id]) => p.pages[id])).length;
@@ -555,12 +592,13 @@ function drawCL(list, rows) {
     <div class="grid2">
       <div class="card"><h3>📈 Average score per place</h3>${bars(per.map(x => [x.ic + ' ' + x.nm, x.avg, 100, x.b.length ? x.avg + '%' : '–']))}</div>
       <div class="card"><h3>✅ Pupils who played each place</h3>${bars(per.map(x => [x.ic + ' ' + x.nm, x.n, list.length, x.n + '/' + list.length]), 'g')}</div>
+      ${!cf ? `<div class="card"><h3>🏫 Average score by class</h3>${(() => { const all = list; const rowsC = HOUSES.map(h => { const ps = all.filter(p => p.cls === h.id), b = ps.flatMap(p => STN.map(([id]) => p.pages[id] && p.pages[id].best).filter(v => v != null)); return [h.em + ' ' + h.id + ' (' + ps.length + ')', avg(b), 100, b.length ? avg(b) + '%' : '–', h.color]; }); return `<div class="hb">${rowsC.map(([l, v, mx, t, c]) => `<div class="r"><span>${l}</span><div class="tr"><div class="fl" style="width:${v}%;background:${c}"></div></div><span class="v">${t}</span></div>`).join('')}</div>`; })()}</div>` : ''}
       <div class="card"><h3>🧠 Skills (Unit 4)</h3>${bars(per.filter(x => x.sk).map(x => [x.sk, x.avg, 100, x.b.length ? x.avg + '%' : '–']), 'b')}</div>
       <div class="card"><h3>⭐ Stars earned (all games)</h3>${bars(['☆☆☆ 0', '★☆☆ 1', '★★☆ 2', '★★★ 3'].map((l, i) => [l, starsDist[i], Math.max(...starsDist, 1)]))}</div>
       <div class="card"><h3>🌟 Dream jobs (Interview Chamber)</h3>${djs.length ? bars(djs.map(([j, n]) => [(JOBS[j] || '🌟') + ' ' + title(j), n, djMax])) : '<p class="empty" style="padding:6px">No dream jobs yet.</p>'}</div>
       <div class="card"><h3>🎙️ Speaking (Interview Chamber)</h3>${iv.length ? bars([['Sentences spoken', iv.reduce((s, x) => s + (x.spoken || 0), 0), iv.length * 8, null], ['Checked by mic', mic.reduce((s, x) => s + (x.micChecked || 0), 0), iv.length * 8, null]], 'b') : '<p class="empty" style="padding:6px">No interviews yet.</p>'}<p class="note" style="text-align:left;margin:8px 0 0">Mic checks only work where the browser may use the microphone. Inside Google Sites, pupils say it aloud and tick ✅.</p></div>
     </div>
-    <div class="card"><h3>🕒 Latest results</h3><div class="tblw"><table class="rec"><thead><tr><th>Time</th><th>Name</th><th>Class</th><th>Place</th><th>Score</th></tr></thead><tbody>${recent.map(r => { const s = STN.find(x => x[0] === String(r.Page).toLowerCase()); const d = new Date(r.Time); return `<tr><td>${isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(title(r.Name))}</td><td>${esc(r.Class)}</td><td>${s ? s[1] + ' ' + esc(s[2]) : esc(r.Page)}</td><td>${r.Total ? esc(r.Score) + '/' + esc(r.Total) + ' (' + esc(r.Percent) + '%)' : '✔'}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="card"><h3>🕒 Latest results</h3><div class="tblw"><table class="rec"><thead><tr><th>Time</th><th>Name</th><th>Class</th><th>Place</th><th>Score</th></tr></thead><tbody>${recent.map(r => { const s = STN.find(x => x[0] === String(r.Page).toLowerCase()); const d = new Date(r.Time); return `<tr><td>${isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(title(r.Name))}</td><td>${hBadge(r.Class)}</td><td>${s ? s[1] + ' ' + esc(s[2]) : esc(r.Page)}</td><td>${r.Total ? esc(r.Score) + '/' + esc(r.Total) + ' (' + esc(r.Percent) + '%)' : '✔'}</td></tr>`; }).join('')}</tbody></table></div>
     <p class="note" style="text-align:left">Data: Google Sheet “Kolej Rasikh Results” → Results tab. Only first names, class and scores are stored.</p></div>`;
 }
 /* ---------- 🧒 class profile (target learners) ---------- */
@@ -579,16 +617,15 @@ function render() {
   const src = $('#src');
   src.className = 'pillx ' + (useSample ? 'sample' : state === 'live' ? 'live' : '');
   src.textContent = useSample ? '🧪 SAMPLE DATA (example only)' : state === 'live' ? `🟢 Live from Google Sheet · ${LIVE.length} results` : state === 'loading' ? '⏳ Loading results…' : state === 'nourl' ? '⚠️ Sheet link not set' : '⚠️ Could not reach the Sheet. Tap 🔄 Refresh';
-  const sel = $('#clsSel'), cur = sel.value, cl = classes(rows);
-  sel.innerHTML = '<option value="">All classes</option>' + cl.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  drawCtabs(rows);
   const list = pupils(rows);
   drawLB(list); drawMe(list); drawCL(list, rows); drawPR();
 }
 /* ---------- tabs, nav ---------- */
 const TABS = ['lb', 'me', 'cl', 'pr'];
-function tab(k) { TABS.forEach(t => { $('#t-' + t).setAttribute('aria-selected', String(t === k)); $('#p-' + t).classList.toggle('on', t === k); }); $('#bar').style.display = k === 'pr' ? 'none' : ''; host(k); }
+function tab(k) { TABS.forEach(t => { $('#t-' + t).setAttribute('aria-selected', String(t === k)); $('#p-' + t).classList.toggle('on', t === k); }); $('#bar').style.display = $('#ctabs').style.display = k === 'pr' ? 'none' : ''; host(k); }
 TABS.forEach(t => $('#t-' + t).addEventListener('click', () => { Sound.sfx('blip'); tab(t); }));
-$('#clsSel').addEventListener('change', render);
+$('#ctabs').addEventListener('click', e => { const b = e.target.closest('.ctab'); if (!b) return; curCls = b.dataset.c; Sound.sfx('blip'); render(); });
 $('#refresh').addEventListener('click', () => { Sound.sfx('blip'); loadSheet(); });
 $('#sampleSw').addEventListener('change', e => { useSample = e.target.checked; Sound.sfx('blip'); render(); });
 const msg = t => { const m = $('#msg'); m.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => m.textContent = '', 4000); };

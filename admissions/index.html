@@ -188,6 +188,23 @@ main{width:min(1180px,100%);margin:0 auto;padding:22px max(14px,env(safe-area-in
 .sbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px 10px;border-radius:999px;border:1px solid rgba(217,192,138,.7);background:rgba(255,255,255,.06);font:800 15px/1 var(--game)}
 .sbtn:hover{background:rgba(217,192,138,.18)}
 .steps{display:grid;gap:14px}
+.houses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:520px){.houses{grid-template-columns:1fr 1fr}}
+.house{min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;border:3px solid transparent;background:var(--hc);color:#fff;font:800 16px/1.1 var(--game);box-shadow:0 4px 0 rgba(0,0,0,.35);opacity:.78;transition:transform .15s,opacity .15s}
+.house i{font-style:normal;font-size:26px}.house small{font:700 11px/1 var(--sans);opacity:.85}
+.house:hover{opacity:1;transform:translateY(-2px)}
+.house[aria-pressed=true]{opacity:1;border-color:#fff;transform:scale(1.04);box-shadow:0 0 0 3px var(--hc),0 6px 16px rgba(0,0,0,.4)}
+.step.must{border-color:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.35)}
+.step .req{margin-left:auto;padding:3px 8px 2px;border-radius:999px;background:#ff6b5f;color:#fff;font:800 11px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase}
+.step.must.ok .req{background:#2c9a5a}
+.sc-cls{display:inline-block;margin:2px 0 6px;padding:3px 9px 2px;border-radius:999px;background:var(--hc,rgba(255,255,255,.2));color:#fff;font:800 clamp(10px,2vw,12px)/1.2 var(--game)}
+.tab.need{position:relative;animation:needP 1.6s ease-in-out infinite;border-color:#ffd27a}
+.tab.need::after{content:"!";position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#ff6b5f;color:#fff;font:800 13px/1 var(--sans);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+@keyframes needP{50%{box-shadow:0 0 0 6px rgba(255,210,122,.35),0 0 22px rgba(255,210,122,.6)}}
+.enrolCta{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 28px 11px;border-radius:999px;border:3px solid #fff;background:linear-gradient(180deg,#ffd27a,#f2a93b);color:#3b1d00;font:800 clamp(18px,3vw,22px)/1 var(--game);box-shadow:0 8px 0 #b86f12,0 14px 30px rgba(0,0,0,.45);animation:ctaB 1.8s ease-in-out infinite;cursor:pointer}
+.enrolCta small{font:700 12px/1 var(--sans);opacity:.85}
+.enrolCta[hidden]{display:none}
+@keyframes ctaB{50%{transform:translateX(-50%) translateY(-5px)}}
 .step{background:rgba(247,243,233,.06);border:1px solid rgba(217,192,138,.4);border-radius:20px;padding:16px 18px}
 .step h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:800 clamp(18px,2.2vw,21px)/1.1 var(--game)}
 .step h3 i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold-l);color:var(--navy);font-size:16px}
@@ -309,7 +326,7 @@ main{width:min(1180px,100%);margin:0 auto;padding:22px max(14px,env(safe-area-in
   <!-- ===================== ENROL NOW ===================== -->
   <section class="panel" id="p-enrol" role="tabpanel" aria-labelledby="t-enrol">
     <h2 class="title">ENROL NOW!</h2>
-    <p class="lead">Design your own Kolej Rasikh student card ✨</p>
+    <p class="lead">Every Kolej Rasikh student needs a card. Make yours first! ✨</p>
     <div class="enrol">
       <div class="stagecard">
         <div class="scard" id="scard">
@@ -318,7 +335,7 @@ main{width:min(1180px,100%);margin:0 auto;padding:22px max(14px,env(safe-area-in
             <span class="chip" aria-hidden="true"></span>
             <div class="sc-mid">
               <div class="sc-photo" id="scPhoto">🙂</div>
-              <div class="sc-info"><small>NAME</small><div class="sc-name" id="scName">Your name</div><small>DREAM JOB</small><div class="sc-job" id="scJob">❓ ???</div><div class="sc-no" id="scNo">KR-2026-0000</div></div>
+              <div class="sc-info"><small>NAME</small><div class="sc-name" id="scName">Your name</div><div class="sc-cls" id="scCls">🏫 Class ?</div><small>DREAM JOB</small><div class="sc-job" id="scJob">❓ ???</div><div class="sc-no" id="scNo">KR-2026-0000</div></div>
             </div>
             <div class="sc-stamp">ENROLLED ✓</div>
           </div>
@@ -338,9 +355,10 @@ main{width:min(1180px,100%);margin:0 auto;padding:22px max(14px,env(safe-area-in
       </div>
       <div class="steps" id="steps">
         <div class="step"><h3><i>1</i>What’s your name?</h3><input type="text" id="fName" maxlength="22" autocomplete="off" placeholder="Type your name"><div class="err" id="eName"></div></div>
-        <div class="step"><h3><i>2</i>Pick your look</h3><div class="opts" id="avatars"></div><input type="file" id="fPhoto" accept="image/*" hidden></div>
-        <div class="step"><h3><i>3</i>Your dream job</h3><div class="opts" id="jobs"></div></div>
-        <div class="step"><h3><i>4</i>Card colour</h3><div class="opts" id="themes"></div></div>
+        <div class="step must" id="stepCls"><h3><i>2</i>Which class are you in? <span class="req">must choose</span></h3><div class="houses" id="houses"></div><div class="err" id="eCls"></div></div>
+        <div class="step"><h3><i>3</i>Pick your look</h3><div class="opts" id="avatars"></div><input type="file" id="fPhoto" accept="image/*" hidden></div>
+        <div class="step"><h3><i>4</i>Your dream job</h3><div class="opts" id="jobs"></div></div>
+        <div class="step"><h3><i>5</i>Card colour</h3><div class="opts" id="themes"></div></div>
         <button class="print" id="btnPrint" type="button">✨ PRINT MY CARD</button>
         <p class="privacy">🔒 Your card stays on this device. Photos are never sent anywhere.</p>
       </div>
@@ -367,6 +385,7 @@ main{width:min(1180px,100%);margin:0 auto;padding:22px max(14px,env(safe-area-in
   </nav>
 </main>
 
+<button class="enrolCta" id="enrolCta" type="button" hidden>🪪 ENROL NOW <small>Get your student card first!</small></button>
 <div class="flashSel" id="flashSel" aria-hidden="true"><b id="flashTx">SELECTED!</b></div>
 
 <div class="modal" id="mLetter" role="dialog" aria-modal="true" aria-labelledby="lT">
@@ -537,7 +556,7 @@ function enter() {
   if (entered) return; entered = true;
   Sound.ensure(); Sound.sfx('door'); Sound.play();
   $('#doors').classList.add('open'); document.body.classList.remove('locked');
-  setTimeout(() => { $('#doors').style.display = 'none'; Sound.sfx('chime'); }, RM ? 100 : 1700);
+  setTimeout(() => { $('#doors').style.display = 'none'; Sound.sfx('chime'); ctaShow(); }, RM ? 100 : 1700);
   introTiles();
 }
 $('#doors').addEventListener('click', enter);
@@ -550,6 +569,7 @@ function openTab(id) {
   $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.id === 't-' + id)));
   $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
   Sound.sfx('blip'); window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
+  if (typeof ctaShow === 'function') ctaShow();
   if (id === 'how') $$('.hstep').forEach((h, i) => anim(h, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: i * 90 }));
 }
 $$('.tab').forEach(t => t.addEventListener('click', () => openTab(t.id.slice(2))));
@@ -650,16 +670,22 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal.on').forEa
    ========================================================= */
 const SKEY = 'kolejRasikh.student';
 const old = store.get(SKEY) || {};
-const card = { nick: old.nick || '', avatar: old.avatar || 1, photo: old.photo || null, job: old.job || '', theme: old.theme ?? 0, no: old.no || ('KR-2026-' + String(1000 + Math.floor(Math.random() * 9000))) };
+const card = { cls: old.cls || (R && R.className ? R.className() : '') || '', nick: old.nick || '', avatar: old.avatar || 1, photo: old.photo || null, job: old.job || '', theme: old.theme ?? 0, no: old.no || ('KR-2026-' + String(1000 + Math.floor(Math.random() * 9000))) };
 $('#avatars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="av" type="button" data-av="${n}" aria-label="Avatar ${n}"><img src="${A('avatar-' + n)}" alt=""></button>`).join('') + `<button class="av up" type="button" data-av="upload" aria-label="Upload your own photo">📷<br>My photo</button>`;
 $('#jobs').innerHTML = JOBS.map(([e, j]) => `<button class="job" type="button" data-job="${esc(j)}" data-em="${e}">${e} ${esc(j)}</button>`).join('');
 $('#themes').innerHTML = THEMES.map(([n, c1, c2], i) => `<button class="theme" type="button" data-th="${i}" aria-label="${n}" title="${n}" style="background:linear-gradient(135deg,${c1},${c2})"></button>`).join('');
+const HOUSES = (R && R.HOUSES) || [{ id: '6 Arif', em: '🦉', color: '#3f7bd9', motto: 'Wise' }, { id: '6 Bestari', em: '📜', color: '#2c9a5a', motto: 'Brilliant' }, { id: '6 Cendekia', em: '🔭', color: '#8e5bd6', motto: 'Scholarly' }, { id: '6 Dinamik', em: '⚡', color: '#e0614f', motto: 'Energetic' }];
+const houseOf = c => HOUSES.find(h => h.id === c);
+$('#houses').innerHTML = HOUSES.map(h => `<button class="house" type="button" data-c="${h.id}" style="--hc:${h.color}" aria-pressed="false"><i>${h.em}</i>${h.id}<small>${h.motto}</small></button>`).join('');
+$('#houses').addEventListener('click', e => { const b = e.target.closest('.house'); if (!b) return; card.cls = b.dataset.c; $('#eCls').textContent = ''; Sound.sfx('select'); render(); pop($('#scCls')); });
 function jobEm(j) { const f = JOBS.find(x => x[1] === j); return f ? f[0] : (j ? '⭐' : '❓'); }
 function qr(seed) { let h = 0; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0; let out = ''; for (let i = 0; i < 81; i++) { h = (Math.imul(h ^ (h >>> 15), 2246822507) + i * 2654435761) >>> 0; const r = i / 9 | 0, c = i % 9, corner = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3); out += `<i class="${corner ? '' : ((h >>> 13) & 1 ? '' : 'o')}"></i>`; } return out; }
 function render() {
   const th = THEMES[card.theme] || THEMES[0], sc = $('#scard');
   sc.style.setProperty('--th1', th[1]); sc.style.setProperty('--th2', th[2]); sc.style.setProperty('--acc', th[3]);
   $('#scName').textContent = card.nick || 'Your name';
+  const hz = houseOf(card.cls); $('#scCls').textContent = hz ? `${hz.em} ${hz.id}` : '🏫 Class ?'; $('#scCls').style.setProperty('--hc', hz ? hz.color : 'rgba(255,255,255,.2)');
+  $$('.house').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === card.cls))); $('#stepCls').classList.toggle('ok', !!hz);
   $('#scJob').textContent = card.job ? `${jobEm(card.job)} ${card.job}` : '❓ ???';
   $('#scNo').textContent = card.no;
   $('#scPhoto').innerHTML = card.avatar === 'upload' && card.photo ? `<img src="${card.photo}" alt="">` : `<img src="${A('avatar-' + (card.avatar === 'upload' ? 1 : card.avatar))}" alt="">`;
@@ -689,6 +715,7 @@ $('#btnFlip').addEventListener('click', () => { sc.style.transform = ''; sc.clas
 
 async function printCard() {
   if (!card.nick.trim()) { $('#eName').textContent = '✏️ Type your name first!'; $('#fName').focus(); Sound.sfx('no'); anim($('#fName'), [{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 300, fill: 'none' }); return; }
+  if (!card.cls) { $('#eCls').textContent = '🏫 Choose your class first!'; Sound.sfx('no'); $('#stepCls').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); anim($('#houses'), [{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 300, fill: 'none' }); return; }
   if (!card.job) { card.job = 'Teacher'; }
   const pr = $('#printer'), fill = $('#pfill'); pr.classList.add('on'); $('#cheer').hidden = true; fill.style.width = '0';
   $('#ptext').textContent = 'Printing your card…'; Sound.sfx('print');
@@ -700,8 +727,8 @@ async function printCard() {
   await wait(700);
   // save the card for the whole website
   const saved = store.get(SKEY) || {};
-  const ok = store.set(SKEY, Object.assign(saved, { nick: card.nick.trim(), avatar: card.avatar, photo: card.avatar === 'upload' ? card.photo : null, job: card.job, theme: card.theme, no: card.no, saved: new Date().toISOString() }));
-  if (R) { R.record('admissions', { done: true, extra: { card: true } }); R.badge('enrolled', 'Enrolled'); }
+  const ok = store.set(SKEY, Object.assign(saved, { cls: card.cls, nick: card.nick.trim(), avatar: card.avatar, photo: card.avatar === 'upload' ? card.photo : null, job: card.job, theme: card.theme, no: card.no, saved: new Date().toISOString() }));
+  if (R) { if (R.setClass) R.setClass(card.cls); R.record('admissions', { done: true, extra: { card: true } }); R.badge('enrolled', 'Enrolled'); }
   $('#ptext').textContent = ok ? '✅ Done!' : '✅ Done! (Saving is switched off on this browser)';
   Sound.sfx('yay'); confetti();
   $('#cheerTx').textContent = `Welcome to Kolej Rasikh, ${card.nick.trim().split(' ')[0]}! You’re officially one of us! 🎉`; $('#cheer').hidden = false;
@@ -714,7 +741,7 @@ async function printCard() {
   enrolled(true);
   const r = sc.getBoundingClientRect(); window.scrollTo({ top: r.top + window.scrollY - 100, behavior: RM ? 'auto' : 'smooth' });
 }
-function enrolled(on) { $('#btnSave').hidden = !on; $('#btnEdit').hidden = !on; $('#btnPrint').textContent = on ? '✨ PRINT AGAIN' : '✨ PRINT MY CARD'; }
+function enrolled(on) { isEnrolled = !!on; $('#t-enrol').classList.toggle('need', !on); ctaShow(); $('#btnSave').hidden = !on; $('#btnEdit').hidden = !on; $('#btnPrint').textContent = on ? '✨ PRINT AGAIN' : '✨ PRINT MY CARD'; }
 $('#btnPrint').addEventListener('click', printCard);
 $('#btnEdit').addEventListener('click', () => { Sound.sfx('blip'); $('#fName').focus(); $('#steps').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
 function confetti() { if (RM) return; const bits = ['🎉', '⭐', '✨', '🎊', '🪪']; for (let n = 0; n < 30; n++) { const e = document.createElement('span'); e.className = 'confetti'; e.textContent = bits[n % bits.length]; e.style.left = (innerWidth / 2) + 'px'; e.style.top = (innerHeight / 2) + 'px'; document.body.appendChild(e); const a = Math.random() * Math.PI * 2, v = 150 + Math.random() * 320; e.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 220}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 1400 + Math.random() * 600, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => e.remove(); } }
@@ -734,9 +761,10 @@ async function saveCard() {
   rr(c, 50, 196, 270, 360, 22); c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(50, 196, 270, 360); if (ph) { const k = Math.max(270 / ph.width, 360 / ph.height), w = ph.width * k, h = ph.height * k; c.drawImage(ph, 50 + (270 - w) / 2, 196 + (360 - h) / 2, w, h); } c.restore(); rr(c, 50, 196, 270, 360, 22); c.lineWidth = 6; c.strokeStyle = th[3]; c.stroke();
   c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '800 20px "Baloo 2", sans-serif'; c.fillText('NAME', 360, 250);
   c.fillStyle = '#fff'; c.font = '64px Anton, Impact, sans-serif'; let nm = card.nick.trim(); while (c.measureText(nm).width > 600 && nm.length > 3) nm = nm.slice(0, -1); c.fillText(nm, 360, 318);
-  c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '800 20px "Baloo 2", sans-serif'; c.fillText('DREAM JOB', 360, 380);
-  c.fillStyle = '#fff'; c.font = '800 36px "Baloo 2", sans-serif'; c.fillText(`${jobEm(card.job)} ${card.job}`, 360, 424);
-  c.fillStyle = th[3]; c.font = '700 26px Inter, sans-serif'; c.fillText(card.no, 360, 486);
+  const hz = houseOf(card.cls); if (hz) { c.font = '800 24px "Baloo 2", sans-serif'; const tw = c.measureText(hz.em + ' ' + hz.id).width; rr(c, 360, 334, tw + 34, 38, 19); c.fillStyle = hz.color; c.fill(); c.fillStyle = '#fff'; c.fillText(hz.em + ' ' + hz.id, 377, 362); }
+  c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '800 20px "Baloo 2", sans-serif'; c.fillText('DREAM JOB', 360, 398);
+  c.fillStyle = '#fff'; c.font = '800 36px "Baloo 2", sans-serif'; c.fillText(`${jobEm(card.job)} ${card.job}`, 360, 440);
+  c.fillStyle = th[3]; c.font = '700 26px Inter, sans-serif'; c.fillText(card.no, 360, 496);
   c.save(); c.translate(820, 520); c.rotate(-.2); c.strokeStyle = '#ff6b5f'; c.lineWidth = 5; rr(c, -110, -38, 220, 70, 12); c.stroke(); c.fillStyle = '#ff6b5f'; c.font = '40px Anton, Impact, sans-serif'; c.textAlign = 'center'; c.fillText('ENROLLED ✓', 0, 14); c.restore();
   c.restore();
   let url = ''; try { url = cv.toDataURL('image/png'); } catch (e) { url = ''; }
@@ -744,8 +772,12 @@ async function saveCard() {
   $('#saveImg').src = url; $('#saveLink').href = url; $('#mSave').classList.add('on');
 }
 $('#btnSave').addEventListener('click', saveCard);
+let isEnrolled = false;
+function ctaShow() { const onEnrol = $('#p-enrol').classList.contains('on'); $('#enrolCta').hidden = isEnrolled || onEnrol || !$('#doors') || $('#doors').style.display !== 'none'; }
+$('#enrolCta').addEventListener('click', () => { openTab('enrol'); setTimeout(() => $('#fName').focus(), 400); });
 render();
-if (old.nick) { sc.classList.add('done'); enrolled(true); }
+enrolled(!!(old.nick && old.cls));
+if (old.nick) { sc.classList.add('done'); }
 
 /* =========================================================
    G. HOW TO USE + PAGE BUTTONS
@@ -764,6 +796,7 @@ $$('.hstep').forEach(a => {
   if (!a.dataset.id) a.addEventListener('click', e => { e.preventDefault(); openTab('enrol'); });
   else if (R) R.link(a, a.dataset.id, note); else a.addEventListener('click', e => { e.preventDefault(); note('Open this page from the website menu.'); });
 });
+$('#navNext').addEventListener('click', e => { if (isEnrolled) return; e.preventDefault(); e.stopImmediatePropagation(); note('🪪 Enrol first! Make your student card, then continue.'); openTab('enrol'); }, true);
 if (R) { R.link($('#navPrev'), 'intro', note); R.link($('#navNext'), 'academic', note); }
 else { $$('#navPrev,#navNext').forEach(a => a.addEventListener('click', e => { e.preventDefault(); note('Use the website menu to change pages.'); })); }
 $$('#navPrev,#navNext').forEach(a => a.addEventListener('click', () => Sound.sfx('select')));
