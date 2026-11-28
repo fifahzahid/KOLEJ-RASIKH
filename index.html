@@ -32,7 +32,7 @@
 </main>
 <script src="shared/rasikh.js"></script>
 <script>
-  const built = ['intro', 'admissions', 'academic', 'campus', 'town', 'knowledge', 'screening', 'interview', 'records', 'feedback'];
+  const built = ['intro', 'admissions', 'academic', 'campus', 'town', 'knowledge', 'screening', 'interview', 'records', 'feedback', 'archives'];
   const base = location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '');
   document.getElementById('list').innerHTML = Rasikh.PATH.map(p => built.includes(p.id)
     ? `<li><a href="${p.id}/">${p.title}<small>Step ${p.step} · ${p.stage}</small></a><div class="cp"><code>${base}${p.id}/</code><button type="button" data-u="${base}${p.id}/">📋 Copy</button></div></li>`
