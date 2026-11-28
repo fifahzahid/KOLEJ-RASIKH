@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knowledge Hall · Kolej Rasikh</title>
+<meta name="description" content="Uwais's Museum of Cool Jobs: learn for and since, fix the museum plaques, build sentences and make your own museum card. Year 6 English, Unit 4.">
+<link rel="icon" href="assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Caveat:wght@600;700&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  KOLEJ RASIKH · KNOWLEDGE HALL  ("Uwais's Museum of Cool Jobs")
+  Sub-topic 4.2 · Writing · present perfect with FOR and SINCE · Pupil's Book p. 50
+  Understand → practise → guided → independent writing:
+   1 Time Machine (since = starting point, for = length)   2 Sorting Machine (for / since)
+   3 Fix Uwais's Plaques (reading for details)             4 Sentence Builder (guided writing)
+   5 My Museum Card (pupils write their own sentence)      6 Final Exhibit Exam (Tense song) + dashboard
+  Teacher Mode: DSKP, objective, materials, approach, activities, assessment, evaluation dashboard.
+  Plain HTML, CSS and JavaScript. Page links come from ../shared/rasikh.js.
+-->
+<style>
+
+:root{
+  --navy:#172B49;--navy2:#0b1628;--beige:#E9DFC9;--ivory:#F7F3E9;--gold:#B69A65;--gold-l:#D9C08A;--red:#c8372d;--green:#2c9a5a;
+  --serif:'Cinzel',Georgia,serif;--game:'Baloo 2',system-ui,sans-serif;--sans:Inter,system-ui,sans-serif;--hand:'Caveat',cursive;--impact:'Anton',Impact,sans-serif;
+  --sprW:clamp(200px,21vw,300px);--dlgH:150px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--navy2)}
+body{margin:0;min-height:100vh;background:var(--navy2);color:var(--ivory);font:16px/1.5 var(--sans);letter-spacing:normal;word-spacing:normal;overflow-x:hidden}
+button,a,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold-l);outline-offset:3px}
+img{user-select:none;-webkit-user-drag:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.top{position:relative;z-index:30;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;background:linear-gradient(180deg,#0f1f38,#0b1628);border-bottom:1px solid rgba(217,192,138,.35)}
+.top .logo{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.top h1{margin:0;font:800 17px/1 var(--serif);color:var(--gold-l);white-space:nowrap}
+.top h1 small{display:block;font:600 11px/1.3 var(--sans);color:rgba(247,243,233,.65);margin-top:3px}
+.top .sp{flex:1}
+.modes{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.35)}
+.modes button{padding:7px 12px 5px;border-radius:999px;font:800 13px/1 var(--game);color:rgba(247,243,233,.75);transition:background .25s,color .25s}
+.modes button[aria-pressed="true"]{background:linear-gradient(180deg,#e7cf98,var(--gold));color:var(--navy2);box-shadow:0 2px 0 #7d6537}
+.ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.35)}
+.ib:hover{background:rgba(255,255,255,.14)}
+@media (max-width:560px){.top h1{font-size:14px}.top h1 small{display:none}.modes button{padding:7px 9px 5px;font-size:12px}.modes .lb{display:none}.top{gap:7px;padding:0 8px}}
+
+/* ---------- start gate ---------- */
+#gate{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 35%,#24406a,#081120 72%);overflow:hidden}
+#gate .crest{width:min(150px,34vw);filter:drop-shadow(0 0 30px rgba(217,192,138,.45));animation:float 4s ease-in-out infinite}
+#gate h2{margin:0;font:800 clamp(28px,6vw,54px)/1.05 var(--serif);color:var(--gold-l);text-shadow:0 4px 22px rgba(0,0,0,.6)}
+#gate .sub{font:700 clamp(24px,4.6vw,36px)/1 var(--hand);color:var(--ivory)}
+#gate .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.big{display:inline-flex;align-items:center;gap:10px;padding:16px 30px 13px;border-radius:999px;font:800 20px/1 var(--game);background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00;box-shadow:0 6px 0 #b8781a,0 12px 30px rgba(242,181,75,.35);text-decoration:none;animation:pulse 1.8s ease-in-out infinite}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b8781a}
+.ghost{display:inline-flex;align-items:center;gap:8px;padding:13px 22px 11px;border-radius:999px;font:800 16px/1 var(--game);border:1px solid var(--gold-l);background:rgba(255,255,255,.06);color:var(--ivory);text-decoration:none}
+.ghost:hover{background:rgba(255,255,255,.12)}
+#gate .tip{font:600 13px/1.4 var(--sans);color:rgba(247,243,233,.7)}
+#gate .dust i,#stage .dust i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--gold-l);opacity:0;animation:rise linear infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes rise{10%{opacity:.7}90%{opacity:.5}100%{transform:translate(var(--dx,20px),-110vh);opacity:0}}
+
+/* ---------- pupil stage ---------- */
+#stage{position:relative;height:clamp(560px,calc(100vh - var(--rk-hb,0px) - 56px),980px);overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none;
+  background:
+   radial-gradient(ellipse 70% 55% at 50% 30%,rgba(217,192,138,.16),transparent 70%),
+   linear-gradient(180deg,#1c355b 0%,#132644 58%,#2b1d17 58.2%,#1d130e 100%)}
+#stage::before{content:"";position:absolute;inset:58% 0 0 0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 120px),linear-gradient(180deg,rgba(182,154,101,.35),transparent 4px);z-index:-1}
+#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55));pointer-events:none;z-index:6}
+.win{position:absolute;top:7%;width:15%;max-width:170px;aspect-ratio:.62;border:5px solid #5b4527;border-radius:999px 999px 6px 6px;background:linear-gradient(180deg,#f7c97a 0%,#d98a5b 45%,#3a3f6b 100%);box-shadow:0 0 60px rgba(247,201,122,.35),inset 0 0 0 3px rgba(217,192,138,.6);opacity:.55;z-index:-1}
+.win::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 47%,#5b4527 47% 53%,transparent 53%),linear-gradient(0deg,transparent 47%,#5b4527 47% 53%,transparent 53%)}
+.win.a{left:4%}.win.b{right:4%}
+.dust{position:absolute;inset:0;pointer-events:none;z-index:0}
+
+.hud{position:absolute;top:10px;left:0;right:0;z-index:8;display:flex;justify-content:center;gap:6px;padding:0 10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 12px 4px;border-radius:999px;font:800 12px/1 var(--game);background:rgba(11,22,40,.72);border:1px solid rgba(217,192,138,.35);color:rgba(247,243,233,.7);transition:all .3s}
+.pill b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.1);font-size:11px}
+.pill.done b{background:var(--green);color:#fff}
+.pill.on{color:var(--navy2);background:linear-gradient(180deg,#ffe3a1,var(--gold));border-color:transparent;box-shadow:0 0 18px rgba(255,227,161,.55)}
+.pill.on b{background:var(--navy);color:var(--gold-l)}
+@media (max-width:700px){.pill span{display:none}.pill{padding:5px 8px 4px}}
+
+#arena{position:absolute;top:54px;bottom:calc(var(--dlgH) + 14px);left:10px;right:10px;z-index:4;display:flex;align-items:center;justify-content:center}
+.wide #arena{left:calc(var(--sprW) + 24px);right:calc(var(--sprW) + 24px)}
+
+/* sprites (desktop) */
+.spr{position:absolute;bottom:calc(var(--dlgH) - 40px);width:var(--sprW);aspect-ratio:3/4;z-index:5;display:none;transition:filter .35s,opacity .35s,transform .35s}
+.wide .spr{display:block}
+.spr.L{left:14px}.spr.R{right:14px}
+.spr .fr{position:absolute;inset:0;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);background:var(--gold-l);padding:5px}
+.spr .fr img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);display:block}
+.spr.R .fr,.spr.R .fr img{clip-path:polygon(0 0,93% 0,100% 100%,7% 100%)}
+.spr.empty{opacity:0;transform:translateY(30px)}
+.spr.dim{filter:brightness(.42) saturate(.6);transform:scale(.94)}
+.spr .tag{position:absolute;left:50%;top:-14px;transform:translateX(-50%) skewX(-12deg);padding:5px 16px 3px;background:var(--navy2);border:2px solid var(--gold-l);font:800 15px/1 var(--serif);color:var(--gold-l);white-space:nowrap}
+.emote{position:absolute;top:-6px;right:4%;font-size:42px;line-height:1;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));z-index:2}
+
+/* dialogue */
+#dlg{position:absolute;left:10px;right:10px;bottom:10px;min-height:calc(var(--dlgH) - 20px);z-index:7;display:flex;gap:12px;align-items:stretch;padding:16px 18px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(23,43,73,.96),rgba(11,22,40,.97));border:2px solid var(--gold-l);box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 0 4px rgba(11,22,40,.9),inset 0 0 0 5px rgba(217,192,138,.3);cursor:pointer}
+.wide #dlg{left:calc(var(--sprW) * .55);right:calc(var(--sprW) * .55)}
+#dlg .face{flex:0 0 78px;height:100px;margin-top:-34px;border:3px solid var(--gold-l);border-radius:12px;overflow:hidden;background:var(--beige);box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .3s}
+#dlg .face img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.wide #dlg .face{display:none}
+#dlg .face.none{visibility:hidden;flex-basis:0;margin:0;border:0}
+#dlg .bodyx{flex:1;min-width:0}
+#dlg .nm{position:absolute;top:-16px;left:110px;padding:4px 16px 2px;transform:skewX(-12deg);background:linear-gradient(180deg,#ffe3a1,var(--gold));color:var(--navy2);font:800 15px/1.2 var(--serif);box-shadow:0 3px 0 #7d6537}
+.wide #dlg .nm{left:22px}
+#dlg .nm:empty{display:none}
+#dlg .tx{margin:4px 0 0;font:700 clamp(16px,2.1vw,21px)/1.38 var(--game);color:var(--ivory)}
+#dlg .tx.sys{color:var(--gold-l)}
+#dlg .nx{position:absolute;right:16px;bottom:8px;font-size:18px;color:var(--gold-l);animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+#skip{position:absolute;right:12px;top:52px;z-index:9;padding:6px 12px 4px;border-radius:999px;font:800 12px/1 var(--game);background:rgba(11,22,40,.7);border:1px solid rgba(217,192,138,.35);color:rgba(247,243,233,.8)}
+@media (max-width:560px){#dlg{padding:14px 12px 12px;gap:10px}#dlg .face{flex-basis:64px;height:84px;margin-top:-30px}#dlg .nm{left:88px;font-size:13px}}
+
+/* fx */
+#fx{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+.band{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:18px 20px;text-align:center;background:linear-gradient(90deg,transparent,rgba(11,22,40,.96) 15%,rgba(11,22,40,.96) 85%,transparent);border-top:2px solid var(--gold-l);border-bottom:2px solid var(--gold-l)}
+.band small{display:block;font:800 14px/1 var(--game);color:var(--gold-l)}
+.band b{display:block;margin-top:8px;font:800 clamp(24px,5vw,46px)/1.05 var(--serif);color:var(--ivory)}
+.dbt{position:absolute;left:-10%;right:-10%;height:30%;display:flex;align-items:center;justify-content:center;font:400 clamp(40px,10vw,110px)/1 var(--impact);color:#fff;white-space:nowrap}
+.dbt.a{top:22%;background:var(--red);transform:rotate(-7deg)}
+.dbt.b{top:50%;background:var(--navy2);color:var(--gold-l);transform:rotate(-7deg);border-top:4px solid var(--gold-l);border-bottom:4px solid var(--gold-l)}
+.slam{position:absolute;left:50%;top:45%;font:400 clamp(54px,13vw,150px)/1 var(--impact);color:var(--gold-l);-webkit-text-stroke:3px var(--red);text-shadow:0 0 30px rgba(200,55,45,.8),6px 6px 0 var(--navy2);white-space:nowrap;transform:translate(-50%,-50%) rotate(-8deg)}
+.crack{position:absolute;inset:0;width:100%;height:100%}
+.shard{position:absolute;width:30px;height:30px;background:rgba(247,243,233,.85);clip-path:polygon(50% 0,100% 80%,0 100%)}
+.confetti{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
+
+
+/* ---------- the museum hall ---------- */
+#stage{background:
+  radial-gradient(ellipse 60% 40% at 50% 0%,rgba(255,227,161,.28),transparent 70%),
+  linear-gradient(180deg,#13284a 0%,#1a3561 55%,#e6dccb 55.2%,#cfc2aa 100%)}
+#stage::before{inset:55% 0 0 0;background:linear-gradient(135deg,rgba(255,255,255,.18) 25%,transparent 25%) 0 0/60px 60px,linear-gradient(225deg,rgba(0,0,0,.06) 25%,transparent 25%) 0 0/60px 60px;opacity:.9}
+.hall{position:absolute;inset:0 0 45% 0;z-index:-1;overflow:hidden}
+.hall .strip{position:absolute;inset:0;width:300%;display:flex;transition:transform 1.2s cubic-bezier(.5,0,.3,1)}
+.hall .bay{flex:1;position:relative;border-right:14px solid #b69a65;background:linear-gradient(90deg,rgba(0,0,0,.15),transparent 12%,transparent 88%,rgba(0,0,0,.15))}
+.hall .bay::before{content:"";position:absolute;left:50%;top:22%;width:18%;aspect-ratio:3/4;transform:translateX(-50%);border:8px solid #b69a65;box-shadow:inset 0 0 0 4px #7d6537,0 10px 20px rgba(0,0,0,.4);background:radial-gradient(circle at 50% 40%,#3a5a8a,#1d2f4a)}
+.hall .bay::after{content:"";position:absolute;left:50%;top:0;width:3px;height:22%;background:#b69a65}
+.chand{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:44px;filter:drop-shadow(0 0 20px #ffe3a1);animation:float 4s ease-in-out infinite;z-index:0}
+#doors{position:absolute;inset:0;z-index:30;display:flex;pointer-events:none}
+#doors i{flex:1;background:repeating-linear-gradient(90deg,#3b2a1a 0 6px,#4a3522 6px 60px),#3b2a1a;border:6px solid #b69a65;box-shadow:inset 0 0 0 10px #2a1d10,inset 0 0 0 14px #b69a65}
+#doors i:first-child{border-right-width:3px}#doors i:last-child{border-left-width:3px}
+#doors b{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);padding:14px 26px;background:var(--navy2);border:3px solid var(--gold-l);font:800 clamp(18px,4vw,34px)/1.1 var(--serif);color:var(--gold-l);text-align:center;white-space:nowrap}
+#doors b small{display:block;font:700 clamp(12px,2vw,16px)/1.3 var(--game);color:var(--ivory)}
+#dlg .tx .gw{color:#ffd66b;padding:0 3px;border-radius:5px;background:rgba(255,214,107,.15)}
+.card2{position:relative;width:min(640px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:18px;background:var(--ivory);color:var(--navy2);box-shadow:0 0 0 4px var(--gold),0 0 0 8px var(--navy2),0 18px 40px rgba(0,0,0,.5)}
+.card2 h3{margin:0 0 8px;font:800 clamp(18px,2.6vw,24px)/1.15 var(--serif);color:var(--navy)}
+.hint2{font:700 14px/1.3 var(--game);color:#8a6a2c;margin-top:8px;min-height:18px}
+/* name form */
+.nameF{display:flex;gap:8px;margin-top:10px}
+.nameF input{flex:1;min-height:50px;padding:0 14px;border-radius:12px;border:3px solid var(--gold);font:700 19px/1 var(--game);color:var(--navy2)}
+.okb{min-height:50px;padding:0 20px;border-radius:12px;background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00;font:800 18px/1 var(--game);box-shadow:0 4px 0 #b8781a}
+/* time machine */
+.tlw{margin:6px 0 14px}
+.tlw .cap{font:800 16px/1.2 var(--game);margin-bottom:6px}
+.tl{position:relative;height:84px;margin:0 18px;touch-action:none}
+.tl .track{position:absolute;left:0;right:0;top:34px;height:8px;border-radius:999px;background:#d8c9a6}
+.tl .tick{position:absolute;top:28px;width:3px;height:20px;margin-left:-1.5px;background:#8a7444}
+.tl .yr{position:absolute;top:54px;transform:translateX(-50%);font:800 clamp(10px,1.6vw,13px)/1 var(--game);color:#6b5a3a}
+.tl .yr.tg{color:var(--red);font-size:clamp(12px,1.9vw,15px)}
+.tl .now{position:absolute;top:0;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:var(--navy);color:var(--gold-l);font:800 11px/1.3 var(--game)}
+.tl .bar{position:absolute;top:30px;height:16px;border-radius:999px;background:linear-gradient(90deg,#f2b54b,#ffe3a1);box-shadow:0 0 16px rgba(242,181,75,.8);transition:width .5s,left .5s}
+.tl .pin{position:absolute;top:2px;transform:translateX(-50%);font-size:34px;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));z-index:2}
+.tl .hdl{position:absolute;top:22px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--navy);border:4px solid var(--gold-l);cursor:grab;touch-action:none;z-index:2;display:grid;place-items:center;color:var(--gold-l);font:800 14px/1 var(--game)}
+.tl .lbl{position:absolute;top:-6px;transform:translateX(-50%);padding:3px 10px;border-radius:8px;background:#2c9a5a;color:#fff;font:800 14px/1.2 var(--game);white-space:nowrap}
+.pulseT{animation:pulse 1s infinite}
+/* sorting machine */
+.sortm{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(640px,100%)}
+.belt{position:relative;width:100%;height:120px;border-radius:16px;background:repeating-linear-gradient(90deg,#3a3f4a 0 18px,#2b3038 18px 36px);box-shadow:inset 0 -8px 0 #1c2027,0 8px 20px rgba(0,0,0,.4);animation:beltM .8s linear infinite;display:flex;align-items:center;justify-content:center;overflow:hidden}
+@keyframes beltM{to{background-position:36px 0}}
+.tcard{position:relative;padding:14px 22px 12px;border-radius:12px;background:var(--ivory);color:var(--navy2);font:800 clamp(20px,3.4vw,28px)/1 var(--game);box-shadow:0 6px 0 #b69a65;touch-action:none;cursor:grab}
+.tubes{display:flex;gap:14px;width:100%}
+.tube{flex:1;min-height:96px;border-radius:18px 18px 40px 40px;border:4px solid var(--gold-l);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .15s,background .2s}
+.tube b{font:400 clamp(28px,5vw,40px)/1 var(--impact);color:var(--gold-l)}
+.tube small{font:700 13px/1.2 var(--game)}
+.tube.over{transform:scale(1.05);background:rgba(255,227,161,.2)}
+.tube.good{background:rgba(44,154,90,.45)}.tube.bad{background:rgba(200,55,45,.45)}
+.why{min-height:24px;font:800 15px/1.3 var(--game);color:var(--gold-l);text-align:center}
+.prog{display:flex;gap:5px}.prog i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.2)}.prog i.y{background:#4cc38a}.prog i.n{background:#e0614f}
+/* plaques */
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(720px,100%)}
+@media (max-width:640px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.frame{position:relative;padding:8px 8px 6px;border-radius:6px;background:linear-gradient(135deg,#e0c88f,#9c7f45);box-shadow:inset 0 0 0 3px #7d6537,0 10px 20px rgba(0,0,0,.45);color:var(--navy2);text-align:center;transition:transform .2s}
+.frame:hover{transform:translateY(-4px)}
+.frame img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 5%;border:3px solid #5c4a29;background:var(--beige);filter:sepia(.7) saturate(.6) brightness(.85)}
+.frame b{display:block;margin-top:5px;padding:3px;border-radius:4px;background:#f3ead6;font:800 clamp(11px,1.5vw,14px)/1.1 var(--game)}
+.frame.done img{filter:none}
+.frame.done::after{content:"✓";position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:#2c9a5a;color:#fff;font:800 15px/26px var(--game);box-shadow:0 0 0 3px #fff}
+.frame.todo{animation:pulse 1.6s infinite}
+.plq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px;align-items:center}
+@media (max-width:560px){.plq{grid-template-columns:1fr}.plq .pimg{max-width:150px;margin:0 auto}}
+.plq .pimg{position:relative;border:8px solid #b69a65;box-shadow:inset 0 0 0 3px #7d6537}
+.plq .pimg img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 5%;background:var(--beige)}
+.brass{padding:14px 16px;border-radius:8px;background:linear-gradient(135deg,#f7e7b8,#d9bf7c);box-shadow:inset 0 0 0 2px #8a6a2c,0 4px 0 #7d6537;color:#2a1d10}
+.brass h4{margin:0 0 6px;font:800 clamp(16px,2.2vw,20px)/1.1 var(--serif)}
+.brass p{margin:0;font:700 clamp(16px,2.2vw,20px)/1.6 var(--game)}
+.brass .w{cursor:pointer;border-radius:5px;padding:0 1px}
+.brass .w:hover{background:rgba(255,255,255,.5)}
+.brass .w.no{background:#ffd0c4;animation:shake .35s}
+.brass .w.fixed{background:#2c9a5a;color:#fff;padding:0 5px;cursor:default}
+.fixpop{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.fixpop button,.qbtn{min-height:48px;padding:0 18px;border-radius:12px;border:3px solid var(--navy);background:#fff;color:var(--navy2);font:800 18px/1 var(--game);box-shadow:0 4px 0 var(--navy)}
+.fixpop button:hover,.qbtn:hover{background:var(--gold-l)}
+.qbtn.ok{background:#bdf0c8}.qbtn.no{background:#ffd0c4}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+/* sentence builder */
+.sb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+@media (max-width:560px){.sb{grid-template-columns:1fr}.sb .pimg{display:none}}
+.slots{display:flex;flex-wrap:wrap;gap:6px;min-height:54px;padding:10px;border-radius:12px;background:#fff;border:3px dashed #b69a65}
+.slot2{min-width:44px;min-height:38px;padding:6px 10px;border-radius:8px;background:#efe6d2;font:800 17px/1.4 var(--game);color:transparent}
+.slot2.f{background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00;animation:popS .3s}
+@keyframes popS{50%{transform:scale(1.15)}}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.tile{min-height:46px;padding:8px 14px;border-radius:10px;border:3px solid var(--navy);background:#fff;color:var(--navy2);font:800 clamp(15px,2vw,18px)/1.2 var(--game);box-shadow:0 4px 0 var(--navy)}
+.tile.used{visibility:hidden}
+.tile.no{background:#ffd0c4;animation:shake .35s}
+.goldline{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--navy);color:var(--gold-l);font:800 clamp(15px,2vw,18px)/1.35 var(--game);text-align:center}
+/* museum card */
+.opts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.ob{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;border:3px solid var(--navy);background:#fff;color:var(--navy2);font:800 15px/1.1 var(--game);box-shadow:0 4px 0 var(--navy)}
+.ob i{font-style:normal;font-size:30px}
+.ob:hover,.ob.sel{background:var(--gold-l)}
+.frameS{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:800 clamp(17px,2.4vw,22px)/1.6 var(--game)}
+.tog{display:inline-flex;border:3px solid var(--navy);border-radius:999px;overflow:hidden}
+.tog button{padding:4px 14px;font:800 18px/1.3 var(--game);color:var(--navy2);background:#fff}
+.tog button[aria-pressed="true"]{background:var(--navy);color:var(--gold-l)}
+.frameS input,.extra input{min-height:46px;padding:0 12px;border-radius:10px;border:3px solid var(--gold);font:700 18px/1 var(--game);color:var(--navy2);width:170px}
+.extra{margin-top:10px;font:700 14px/1.3 var(--game);color:#6b5a3a}
+.extra input{width:100%;margin-top:4px}
+.exhibit{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;max-height:100%;overflow:auto;padding-top:4px}
+.exframe{height:min(34vh,230px);aspect-ratio:3/4;display:grid;place-items:center;border:12px solid #b69a65;box-shadow:inset 0 0 0 4px #7d6537,0 14px 30px rgba(0,0,0,.5);background:radial-gradient(circle at 50% 40%,#fff6d8,#e9c97e);font-size:clamp(60px,12vw,110px)}
+.exbrass{max-width:440px;padding:10px 16px;border-radius:8px;background:linear-gradient(135deg,#f7e7b8,#d9bf7c);box-shadow:inset 0 0 0 2px #8a6a2c;color:#2a1d10;font:800 clamp(16px,2.2vw,20px)/1.35 var(--game)}
+.exbrass small{display:block;margin-top:4px;font:700 12px/1.2 var(--sans);color:#6b5a3a}
+.newex{font:400 clamp(26px,5vw,44px)/1 var(--impact);color:var(--red);transform:rotate(-6deg);text-shadow:3px 3px 0 var(--gold-l)}
+#picModal{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(5,10,18,.85);text-align:center;color:var(--ivory)}
+#picModal img{max-width:min(420px,90vw);max-height:65vh;border-radius:10px;box-shadow:0 0 0 4px var(--gold-l)}
+/* exam */
+.exam{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:14px;border-radius:16px;overflow:hidden;text-align:center;background:repeating-linear-gradient(100deg,rgba(255,255,255,.035) 0 2px,transparent 2px 40px),radial-gradient(ellipse at 50% 40%,#3a1a2c,#120a18 75%);border:2px solid rgba(200,55,45,.6)}
+.exam .th{display:flex;align-items:center;gap:10px;width:min(640px,100%);font:400 clamp(16px,2.6vw,22px)/1 var(--impact);color:var(--gold-l)}
+.tbar{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fb58a,#e9b949,#e0614f);transform-origin:0 50%}
+.exam .q{max-width:660px;font:800 clamp(22px,3.8vw,34px)/1.3 var(--game);color:#fff}
+.exam .q .gap{display:inline-block;min-width:90px;border-bottom:4px solid var(--gold-l);color:var(--gold-l)}
+.exam .ans{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.exam .ans button{min-width:120px;min-height:56px;padding:0 20px;border-radius:14px;background:linear-gradient(180deg,#ffe7a8,#d4a447);color:#2d1a00;font:800 clamp(18px,2.6vw,22px)/1 var(--game);box-shadow:0 5px 0 #6d4c0f}
+.exam .ans button.ok{background:#4cc38a;color:#fff}.exam .ans button.no{background:#e0614f;color:#fff}
+.exam .fb{min-height:40px;font:400 clamp(26px,5vw,40px)/1 var(--impact)}
+.res{position:absolute;inset:0;z-index:14;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:16px;background:rgba(8,17,32,.96);text-align:center}
+.res h3{margin:0;font:800 clamp(22px,4vw,34px)/1.1 var(--serif);color:var(--gold-l)}
+.stars{font-size:clamp(32px,6vw,46px);letter-spacing:4px}
+.stars span{display:inline-block;filter:grayscale(1) brightness(.4)}.stars span.on{filter:none}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.kpi{min-width:92px;padding:9px 10px 7px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.4)}
+.kpi b{display:block;font:800 22px/1 var(--game);color:var(--ivory)}
+.kpi small{font:700 11.5px/1.2 var(--sans);color:var(--gold-l)}
+.mist{width:min(560px,100%);text-align:left;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.mist h4{margin:0 0 6px;font:800 15px/1.2 var(--game);color:var(--gold-l)}
+.mist li{font:600 14px/1.45 var(--sans);color:var(--ivory)}
+.mist li b{color:#7ff0b0}
+.res .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* ---------- teacher mode ---------- */
+#teacher{max-width:1060px;margin:0 auto;padding:26px 16px 10px}
+.thead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.thead h2{margin:0;font:800 clamp(24px,4vw,36px)/1.1 var(--serif);color:var(--gold-l)}
+.thead p{margin:4px 0 0;color:rgba(247,243,233,.75);font-size:15px}
+.cabinet{padding:16px;border-radius:16px;background:linear-gradient(180deg,#2a3f5f,#1b2c46);border:2px solid #0b1628;box-shadow:inset 0 0 0 3px rgba(217,192,138,.25),0 20px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
+.drawer{border-radius:10px;background:linear-gradient(180deg,#3b5479,#2b4163);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 5px 0 #13223a;overflow:hidden;transition:transform .35s}
+.drawer.open{transform:translateY(-2px) scale(1.01)}
+.dfront{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left}
+.dfront .lab{flex:1;display:flex;align-items:center;gap:12px;padding:8px 14px 6px;border-radius:6px;background:var(--ivory);color:var(--navy2);box-shadow:inset 0 0 0 2px var(--gold);font:800 clamp(15px,2.2vw,19px)/1.1 var(--game)}
+.dfront .lab i{font-style:normal;font-size:24px}
+.dfront .lab small{margin-left:auto;font:600 12px/1.2 var(--sans);color:var(--gold);text-align:right}
+.dfront .hd{width:64px;height:14px;border-radius:999px;background:linear-gradient(180deg,#f0d9a4,#8f7546);box-shadow:0 3px 0 #5c4a29}
+.dbody{display:none;margin:0 12px 14px;padding:20px;border-radius:4px 14px 14px 14px;background:var(--ivory);color:var(--navy2);box-shadow:inset 0 0 0 1px rgba(182,154,101,.6);font-size:15px;line-height:1.55}
+.drawer.open .dbody{display:block;animation:folder .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes folder{from{opacity:0;transform:translateY(-14px) scaleY(.92)}}
+.dbody h4{margin:0 0 10px;font:800 19px/1.2 var(--serif);color:var(--navy)}
+.dbody .src{margin-top:12px;font-size:12px;color:#6b5a3a}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tile{padding:12px 14px;border-radius:10px;background:#fff;border:1px solid #e3d6b8;border-left:5px solid var(--gold)}
+.tile small{display:block;font:700 11px/1.2 var(--sans);color:#8a7444;text-transform:uppercase}
+.tile b{display:block;margin-top:4px;font:800 16px/1.3 var(--game);color:var(--navy2)}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.lcard{border-radius:12px;overflow:hidden;border:1px solid #e3d6b8;background:#fff}
+.lcard header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:var(--ivory);font:800 16px/1.2 var(--game)}
+.lcard header i{font-style:normal;font-size:22px}
+.lcard header small{margin-left:auto;font:600 12px/1.2 var(--sans);color:var(--gold-l);text-align:right}
+.lcard dl{margin:0;padding:10px 14px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.lcard dt{font:800 12px/1.4 var(--sans);color:#8a7444}
+.lcard dd{margin:0}
+.lcard dd b{color:var(--navy)}
+.strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.strat{padding:14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.strat h5{margin:0 0 4px;display:flex;align-items:center;gap:8px;font:800 16px/1.2 var(--game);color:var(--navy)}
+.strat h5 i{font-style:normal;font-size:22px}
+.strat p{margin:0 0 8px;font-size:14px}
+.where{display:flex;flex-wrap:wrap;gap:6px}
+.where span{padding:3px 9px 2px;border-radius:999px;background:var(--beige);font:700 12px/1.3 var(--sans);color:var(--navy)}
+.addie{display:grid;gap:10px}
+.ad{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start;padding:12px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.ad .L{width:62px;height:62px;border-radius:14px;display:grid;place-items:center;background:var(--navy);color:var(--gold-l);font:800 30px/1 var(--serif)}
+.ad h5{margin:0 0 4px;font:800 17px/1.2 var(--game);color:var(--navy)}
+.ad ul{margin:0;padding-left:18px;font-size:14px}
+.casper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media (max-width:760px){.casper{grid-template-columns:1fr}}
+.letters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.letters button{width:52px;height:52px;border-radius:12px;background:var(--navy);color:var(--gold-l);font:800 26px/1 var(--serif);box-shadow:0 4px 0 #0b1628;transition:transform .2s}
+.letters button[aria-pressed="true"]{background:linear-gradient(180deg,#ffe3a1,var(--gold));color:var(--navy2);transform:translateY(-3px)}
+.cdef{min-height:120px;padding:14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.cdef h5{margin:0 0 6px;font:800 18px/1.2 var(--game);color:var(--navy)}
+.cdef p{margin:0;font-size:14px}
+.xbtn{margin-top:10px;font-size:13px;color:#8a7444}
+.mini{position:relative;aspect-ratio:16/11;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#1c355b,#132644 60%,#2b1d17 60.3%,#1d130e);border:3px solid var(--navy);color:var(--ivory)}
+.mini>*{position:absolute}
+.mini .mtop{left:0;right:0;top:0;height:11%;display:flex;align-items:center;gap:6px;padding:0 3%;background:#0b1628;border-bottom:1px solid var(--gold);font:800 clamp(8px,1.2vw,12px)/1 var(--serif);color:var(--gold-l)}
+.mini .mtop img{height:70%}
+.mini .mtop .m2{margin-left:auto;padding:2px 6px;border-radius:999px;background:var(--gold);color:var(--navy2);font:800 9px/1.2 var(--game)}
+.mini .mpills{top:14%;left:28%;right:28%;height:7%;display:flex;gap:4%}
+.mini .mpills i{flex:1;border-radius:999px;background:rgba(255,255,255,.15)}
+.mini .mpills i:nth-child(2){background:var(--gold)}
+.mini .mbook{top:25%;left:32%;width:46%;height:38%;display:flex;border-radius:4px;overflow:hidden;box-shadow:0 6px 12px rgba(0,0,0,.4)}
+.mini .mbook div{flex:1;background:#f7f1e3;color:var(--navy);display:grid;place-items:center;font:800 clamp(7px,1.1vw,11px)/1.1 var(--serif);text-align:center}
+.mini .mbook div+div{border-left:1px solid #d9caa5}
+.mini .mspr{left:3%;bottom:20%;width:24%;aspect-ratio:3/4;border:2px solid var(--gold-l);overflow:hidden;background:var(--beige)}
+.mini .mspr img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.mini .mdlg{left:14%;right:14%;bottom:3%;height:22%;border-radius:8px;border:2px solid var(--gold-l);background:rgba(11,22,40,.95);padding:3% 3%;font:700 clamp(8px,1.2vw,12px)/1.3 var(--game)}
+.mini .mname{left:16%;bottom:23%;padding:1px 8px;background:var(--gold);color:var(--navy2);font:800 clamp(7px,1vw,10px)/1.3 var(--serif);transform:skewX(-12deg)}
+.mini .mnext{right:16%;bottom:6%;padding:3px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00;font:800 clamp(7px,1vw,10px)/1.2 var(--game)}
+.mini .hl{outline:3px solid #ff4d6d;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,77,109,.25),0 0 24px rgba(255,77,109,.6);z-index:3;animation:xr 1s ease-in-out infinite}
+@keyframes xr{50%{outline-color:#ffd166}}
+.mini .xlab{z-index:4;padding:2px 7px;border-radius:6px;background:#ff4d6d;color:#fff;font:800 10px/1.3 var(--game);white-space:nowrap;pointer-events:none;transform:translateY(-100%)}
+.mini.xray{background:#0a1a2e;filter:none}
+.mini.xray::after{content:"X-RAY";position:absolute;right:6px;bottom:4px;font:400 10px/1 var(--impact);color:#ff4d6d;opacity:.8}
+
+/* ---------- footer nav ---------- */
+.foot{max-width:1060px;margin:0 auto;padding:22px 16px 34px}
+.bnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid rgba(217,192,138,.3)}
+.navb{display:inline-flex;align-items:center;gap:8px;padding:14px 20px 11px;border-radius:999px;border:1px solid var(--gold-l);background:rgba(255,255,255,.05);font:800 16px/1 var(--game);text-decoration:none;color:var(--ivory)}
+.navb.next{background:linear-gradient(180deg,#ffd27a,#f2a93b);color:#3b1d00;border-color:transparent;box-shadow:0 5px 0 #b86f12}
+.navb:hover{transform:translateY(-2px)}
+.places{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.places a{display:inline-flex;align-items:center;gap:6px;padding:8px 13px 6px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(217,192,138,.3);font:700 13px/1 var(--game);text-decoration:none;color:var(--ivory)}
+.places a.cur{background:var(--gold);color:var(--navy2)}
+.msg{width:100%;text-align:center;font:700 14px/1.3 var(--game);color:var(--gold-l);min-height:18px}
+#mapSheet{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,10,18,.8)}
+#mapSheet .in{width:min(560px,100%);padding:22px;border-radius:18px;background:var(--navy);border:2px solid var(--gold-l);text-align:center}
+#mapSheet h3{margin:0 0 4px;font:800 22px/1.2 var(--serif);color:var(--gold-l)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* teacher dashboard tiles + boxes */
+.dashk{display:flex;gap:10px;flex-wrap:wrap}
+.dashk .kpi{min-width:120px;padding:10px 12px 8px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.dashk .kpi b{display:block;font:800 22px/1 var(--game);color:var(--navy)}
+.dashk .kpi small{font:700 12px/1.25 var(--sans);color:#8a7444}
+.rsec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:6px}
+.rbox{padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8;border-top:5px solid var(--gold)}
+.rbox h5{margin:0 0 6px;font:800 16px/1.2 var(--game);color:var(--navy)}
+.rbox ul{margin:0;padding-left:18px;font-size:14px}
+
+/* ===== centre stage: big cut-out characters (same look as the Screening Room) ===== */
+.spr{display:block!important;width:31%;height:min(82%,700px);aspect-ratio:auto;bottom:calc(var(--dlgH) - 90px)}
+.spr.L{left:4%}.spr.R{right:4%}
+.spr .fr{clip-path:none!important;background:none!important;padding:0!important}
+.spr .fr img{clip-path:none!important;object-fit:contain!important;object-position:50% 100%!important;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.spr .tag{display:none}
+.spr.dim{filter:brightness(.45) saturate(.7);transform:scale(.96)}
+#dlg .face{display:none!important}
+.wide #dlg{left:7%;right:7%}
+#dlg .nm{left:22px!important}
+#arena{z-index:6}
+.wide #arena{left:21%;right:21%}
+@media (max-width:899px){.spr{width:48%;height:46%;bottom:calc(var(--dlgH) - 40px)}.spr.L{left:-2%}.spr.R{right:-2%}
+  #stage:has(#arena > *) .spr:not(.empty){opacity:.18}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img class="logo" data-src="logo" alt="">
+  <h1>KNOWLEDGE HALL<small>Sub-topic 4.2 · Writing · for &amp; since</small></h1>
+  <div class="sp"></div>
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" id="mPupil" aria-pressed="true">🧒 <span class="lb">Pupil</span></button>
+    <button type="button" id="mTeacher" aria-pressed="false">👩‍🏫 <span class="lb">Teacher</span></button>
+  </div>
+  <button class="ib" id="btnMap" type="button" aria-label="Go to another page">🗺️</button>
+  <button class="ib" id="btnMute" type="button" aria-label="Sound on or off" aria-pressed="false">🔊</button>
+</header>
+
+<main>
+<section id="pupil" aria-label="Pupil Mode: Uwais's Museum of Cool Jobs">
+  <div id="stage">
+    <div class="hall" aria-hidden="true"><div class="strip" id="strip"><div class="bay"></div><div class="bay"></div><div class="bay"></div><div class="bay"></div><div class="bay"></div><div class="bay"></div></div></div>
+    <div class="chand" aria-hidden="true">🕯️</div>
+    <div class="dust" aria-hidden="true"></div>
+    <nav class="hud" id="hud" aria-label="Rooms"></nav>
+    <button id="skip" type="button">⏩ Skip talk</button>
+    <div id="arena"></div>
+    <div class="spr L empty" id="sprL"><div class="fr"><img alt=""></div><div class="tag"></div><div class="emote"></div></div>
+    <div class="spr R empty" id="sprR"><div class="fr"><img alt=""></div><div class="tag"></div><div class="emote"></div></div>
+    <div id="dlg" role="button" tabindex="0" aria-label="Next line">
+      <div class="face none"><img alt=""></div>
+      <div class="nm"></div>
+      <div class="bodyx"><p class="tx" aria-live="polite"></p></div>
+      <div class="nx" aria-hidden="true">▼</div>
+    </div>
+    <div id="fx" aria-hidden="true"></div>
+    <div id="doors" aria-hidden="true"><i></i><i></i><b>UWAIS’S MUSEUM<small>of Cool Jobs</small></b></div>
+  </div>
+</section>
+
+<section id="teacher" hidden aria-label="Teacher Mode">
+  <div class="thead">
+    <div style="flex:1;min-width:240px">
+      <h2>👩‍🏫 Sub-topic 4.2: Knowledge Hall</h2>
+      <p>Writing · present perfect with <i>for</i> and <i>since</i> · Pupil’s Book p. 50</p>
+    </div>
+    <button class="ghost" id="btnPreview" type="button">🧒 Try Pupil Mode</button>
+  </div>
+  <div class="cabinet" id="cabinet"></div>
+</section>
+
+<div class="foot">
+  <nav class="bnav" aria-label="Pages">
+    <a class="navb" id="navPrev" href="#">◀ Rasikh Town</a>
+    <a class="navb next" id="navNext" href="#">Screening Room ▶</a>
+    <div class="msg" id="msg" role="status"></div>
+  </nav>
+  <div class="places" id="places"></div>
+</div>
+</main>
+
+<div id="mapSheet" hidden role="dialog" aria-modal="true" aria-labelledby="mapT">
+  <div class="in">
+    <h3 id="mapT">🗺️ Where to?</h3>
+    <div class="places" id="places2"></div>
+    <p style="margin:16px 0 0"><button class="ghost" id="mapClose" type="button">✕ Close</button></p>
+  </div>
+</div>
+<div id="picModal" hidden role="dialog" aria-modal="true" aria-label="Your museum card picture">
+  <img id="picImg" alt="Your museum card">
+  <p style="margin:0;font:700 15px/1.4 var(--game)">📸 Press and hold (phone) or right-click (computer) to save your picture.</p>
+  <button class="ghost" id="picClose" type="button">✕ Close</button>
+</div>
+
+<audio id="mOffice" preload="auto" loop></audio><audio id="mDebate" preload="auto" loop></audio>
+
+<script src="../shared/rasikh.js"></script>
+<script>
+(function () {
+'use strict';
+/* =========================================================
+   A. SETTINGS
+   ========================================================= */
+const CONFIG = {
+  assets: {
+    logo: 'assets/logo.webp', museum: 'assets/museum.mp3', tense: 'assets/tense.mp3',
+    'uwais-neutral': 'assets/uwais-neutral.webp', 'uwais-shock': 'assets/uwais-shock.webp', 'uwais-embarrassed': 'assets/uwais-embarrassed.webp', 'uwais-happy': 'assets/uwais-happy.webp', 'uwais-excited': 'assets/uwais-excited.webp',
+    'naim-neutral': 'assets/naim-neutral.webp', 'naim-explain': 'assets/naim-explain.webp', 'naim-arguing': 'assets/naim-arguing.webp', 'naim-annoyed': 'assets/naim-annoyed.webp', 'naim-confident': 'assets/naim-confident.webp', 'naim-cheeky': 'assets/naim-cheeky.webp',
+    'arjuna-neutral': 'assets/arjuna-neutral.webp', 'arjuna-explain': 'assets/arjuna-explain.webp', 'arjuna-thinking': 'assets/arjuna-thinking.webp', 'arjuna-happy': 'assets/arjuna-happy.webp',
+    pilot: 'assets/pilot.webp', 'pilot-happy': 'assets/pilot-happy.webp', police: 'assets/police.webp', 'police-happy': 'assets/police-happy.webp',
+    gardener: 'assets/gardener.webp', 'gardener-happy': 'assets/gardener-happy.webp', chef: 'assets/chef.webp', 'chef-happy': 'assets/chef-happy.webp',
+    firefighter: 'assets/firefighter.webp', 'firefighter-happy': 'assets/firefighter-happy.webp'
+  },
+  volume: .6,
+  examSeconds: 15
+};
+const CAST = {
+  arjuna: { name: 'ARJUNA', side: 'L', voice: [190, 'triangle', 2] },
+  naim:   { name: 'NAIM',   side: 'L', voice: [300, 'sawtooth', 2] },
+  uwais:  { name: 'UWAIS',  side: 'R', voice: [520, 'square', 3] }
+};
+const EMOTE = { shock: '‼️', happy: '✨', embarrassed: '💦', excited: '⭐', annoyed: '💢', thinking: '💭', cheeky: '😉', confident: '✦', arguing: '❗', explain: '', neutral: '' };
+const CHAPTERS = [['Time Machine', '⏳'], ['Sorting Machine', '🎰'], ['Fix the Plaques', '🖼️'], ['Sentence Builder', '🧩'], ['My Museum Card', '✍️'], ['Final Exam', '⚡']];
+const SORT = [['2010', 'since'], ['ten years', 'for'], ['Monday', 'since'], ['three months', 'for'], ['I was seven', 'since'], ['a long time', 'for'], ['last year', 'since'], ['two weeks', 'for']];
+const PLAQUES = [
+  { k: 'pilot', name: 'Captain Haris', job: 'Pilot', text: 'Captain Haris is a pilot. He has flown planes {since|for} 20 years. He loves the cockpit!' },
+  { k: 'police', name: 'Inspector Mei', job: 'Police officer', text: 'Inspector Mei has worked at the police station {for|since} 2015. She patrols the town every night.' },
+  { k: 'gardener', name: 'Pak Hassan', job: 'Gardener', text: 'Pak Hassan has been a gardener {since|for} 30 years. His seedlings grow very fast!' },
+  { k: 'chef', name: 'Chef Aina', job: 'Chef', text: 'Chef Aina has cooked at Rasikh Restaurant {for|since} she was 20. Her nasi goreng is famous!' }
+];
+const DETAIL_Q = [
+  ['Who has worked at the police station since 2015?', ['Inspector Mei', 'Captain Haris', 'Chef Aina'], 0],
+  ['How long has Pak Hassan been a gardener?', ['Since 30 years', 'For 30 years', 'For 20 years'], 1]
+];
+const BUILD = [
+  ['Encik Rahman', 'has been', 'a firefighter', 'for', '15 years.', '+since'],
+  ['He', 'has worked', 'at the fire station', 'since', '2011.', '+for']
+];
+const WHO = [['me', '🙋', 'Me'], ['mum', '👩', 'My mum'], ['dad', '👨', 'My dad'], ['teacher', '🧑‍🏫', 'My teacher']];
+const JOBS = [['teacher', '🧑‍🏫'], ['doctor', '🩺'], ['nurse', '💉'], ['chef', '👨‍🍳'], ['farmer', '🌾'], ['police officer', '👮'], ['driver', '🚗'], ['engineer', '🛠️'], ['shopkeeper', '🏪'], ['student', '🎒']];
+const EXAM = [
+  ['Uwais has been a museum guide ___ Monday.', ['since', 'for'], 'since'],
+  ['Captain Haris has flown planes for ___.', ['2006', '20 years', 'last year'], '20 years'],
+  ['Naim has wanted to be a police officer ___ he was six.', ['for', 'since'], 'since'],
+  ['Arjuna has studied at Kolej Rasikh for ___.', ['six years', '2020', 'Monday'], 'six years'],
+  ['Chef Aina has worked here ___ ten years.', ['since', 'for'], 'for']
+];
+
+/* =========================================================
+   B. HELPERS
+   ========================================================= */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const R = window.Rasikh || null;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const A = k => CONFIG.assets[k];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const anim = (el, k, o = {}) => (el && el.animate) ? el.animate(k, Object.assign({ fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)' }, o, RM ? { duration: 80, delay: 0 } : {})) : null;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const KEY = 'kolejRasikh.knowledge';
+const saved = store.get(KEY) || { done: [] };
+let TOK = 0;                                   // changes when a new chapter starts, so old chains stop
+const wait = ms => { const t = TOK; return new Promise(r => setTimeout(() => { if (t === TOK) r(); }, RM ? Math.min(ms, 80) : ms)); };
+const pupilName = () => saved.name || '';
+$$('[data-src]').forEach(el => { el.src = A(el.dataset.src); });
+Object.keys(CONFIG.assets).forEach(k => { if (/-/.test(k)) { const i = new Image(); i.src = A(k); } }); // preload sprites
+
+function dust(box, n) { for (let i = 0; i < n; i++) { const d = document.createElement('i'); d.style.left = Math.random() * 100 + '%'; d.style.animationDuration = 9 + Math.random() * 10 + 's'; d.style.animationDelay = -Math.random() * 15 + 's'; d.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); d.style.width = d.style.height = 2 + Math.random() * 3 + 'px'; box.appendChild(d); } }
+dust($('#stage .dust'), 18);
+
+/* =========================================================
+   C. SOUND — music loop + synthesised effects
+   ========================================================= */
+const TRACKS = { museum: $('#mOffice'), tense: $('#mDebate') };
+Object.keys(TRACKS).forEach(k => { TRACKS[k].src = A(k); });
+const LV = (() => { try { const v = JSON.parse(localStorage.getItem('kolejRasikh.vol') || '{}'); return { m: typeof v.m === 'number' ? v.m : 1, v: typeof v.v === 'number' ? v.v : 1 }; } catch (e) { return { m: 1, v: 1 }; } })();
+const Sound = (() => {
+  let ctx = null, master, fx, mbus, muted = false, want = null, cur = null;
+  const T = {};                                   // per track: bytes, buf, gain, src, mode
+  Object.keys(TRACKS).forEach(k => { T[k] = { buf: null, gain: null, src: null, mode: 'none', bytes: null }; try { T[k].bytes = fetch(A(k)).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } catch (e) { T[k].bytes = Promise.resolve(null); } });
+  const FADE = 1.4, VOL = .85; let duckF = 1;
+  function ensure() { if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; } try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = CONFIG.volume; master.connect(ctx.destination); fx = ctx.createGain(); fx.gain.value = .7 * LV.v; fx.connect(master); mbus = ctx.createGain(); mbus.gain.value = LV.m; mbus.connect(master); Object.keys(T).forEach(k => { T[k].gain = ctx.createGain(); T[k].gain.gain.value = 0; T[k].gain.connect(mbus); }); } catch (e) { ctx = null; } }
+  async function decode(k) { const t = T[k]; if (t.buf || !ctx) return t.buf; const ab = await t.bytes; if (!ab) return null; t.buf = await new Promise(res => { try { const p = ctx.decodeAudioData(ab.slice(0), res, () => res(null)); if (p && p.catch) p.catch(() => res(null)); } catch (e) { res(null); } }); const b = t.buf; if (b) { const d = b.getChannelData(0), n = d.length; let a = 0, z = n - 1; while (a < n && Math.abs(d[a]) < .0008) a++; while (z > a && Math.abs(d[z]) < .0008) z--; b._ls = a / b.sampleRate; b._le = (z + 1) / b.sampleRate; } return b; }
+  /* element fallback: fade an <audio> volume with a timer */
+  function elFade(el, to, sec, then) { clearInterval(el._f); const from = el.volume, st = performance.now(); el._f = setInterval(() => { const p = Math.min(1, (performance.now() - st) / (sec * 1000)); el.volume = Math.max(0, Math.min(1, from + (to - from) * p)); if (p >= 1) { clearInterval(el._f); if (then) then(); } }, 50); }
+  function fadeOut(k) {
+    const t = T[k];
+    if (t.mode === 'buffer' && t.src) { const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + FADE); const s = t.src; t.src = null; t.mode = 'none'; setTimeout(() => { try { s.stop(); } catch (e) {} }, FADE * 1000 + 100); }
+    else if (t.mode === 'el') { const el = TRACKS[k]; t.mode = 'none'; elFade(el, 0, FADE, () => el.pause()); }
+  }
+  async function music(k) {
+    ensure(); want = k; if (cur === k) return; const old = cur; cur = k;
+    if (old) fadeOut(old);
+    const t = T[k];
+    const b = await Promise.race([decode(k), new Promise(r => setTimeout(() => r(null), 3000))]);
+    if (want !== k || t.mode !== 'none') return;
+    if (b && ctx) {
+      const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = b._ls; s.loopEnd = b._le; s.connect(t.gain); s.start(0, b._ls);
+      t.src = s; t.mode = 'buffer'; const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(0, now); g.linearRampToValueAtTime(VOL * duckF, now + FADE);
+    } else {
+      const el = TRACKS[k]; t.mode = 'el'; el.currentTime = 0; el.volume = 0; el.muted = muted; try { await el.play(); } catch (e) {} elFade(el, CONFIG.volume * VOL * duckF * LV.m, FADE);
+    }
+  }
+  function tone(f, t0, d, v, type = 'sine', g2) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (g2) o.frequency.exponentialRampToValueAtTime(g2, t0 + d); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g); g.connect(fx); o.start(t0); o.stop(t0 + d + .05); }
+  function noise(t0, d, v, f, type = 'bandpass', q = 1) { const n = Math.max(1, ctx.sampleRate * d | 0), b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.connect(fl); fl.connect(g); g.connect(fx); s.start(t0); }
+  const last = {};
+  function sfx(k, p = 0) {
+    ensure(); if (!ctx || muted) return; const t = ctx.currentTime + .01, now = performance.now();
+    if (k !== 'tick' && now - (last[k] || 0) < 45) return; last[k] = now;
+    switch (k) {
+      case 'bell': for (let i = 0; i < 16; i++) { tone(1320, t + i * .06, .07, .05, 'square'); tone(1760, t + i * .06 + .03, .05, .03, 'triangle'); } break;
+      case 'thud': tone(95, t, .35, .6, 'sine', 40); noise(t, .2, .5, 300, 'lowpass'); break;
+      case 'flip': noise(t, .14, .45, 2600, 'bandpass', 2); tone(500, t, .1, .04, 'sine', 820); break;
+      case 'paper': noise(t, .3, .3, 3200, 'highpass'); break;
+      case 'tick': tone(260 + p * 900, t, .05, .05, 'triangle'); break;
+      case 'burst': noise(t, .6, .5, 2500, 'highpass'); [523, 784, 1047, 1568].forEach((f, i) => tone(f, t + i * .04, .5, .07, 'triangle')); break;
+      case 'pin': tone(1900, t, .05, .08, 'square'); noise(t, .06, .4, 4200); break;
+      case 'stamp': tone(80, t, .35, .6, 'sine', 40); noise(t, .12, .55, 700, 'lowpass'); break;
+      case 'reload': noise(t, .05, .6, 2500, 'bandpass', 3); noise(t + .13, .06, .6, 1700, 'bandpass', 3); tone(220, t + .13, .05, .12, 'square'); break;
+      case 'bang': noise(t, .3, .95, 1400, 'lowpass'); tone(150, t, .25, .45, 'sine', 45); break;
+      case 'crack': for (let i = 0; i < 7; i++) noise(t + i * .035, .1, .45, 4500 + i * 600, 'highpass'); tone(90, t, .4, .4, 'sine', 40); break;
+      case 'ricochet': tone(2400, t, .35, .06, 'sine', 700); break;
+      case 'whoosh': noise(t, .45, .5, 900); break;
+      case 'chime': [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + i * .08, .6, .06)); break;
+      case 'yay': [784, 988, 1175, 1568].forEach((f, i) => tone(f, t + i * .07, .32, .08, 'square')); noise(t, .5, .15, 6000, 'highpass'); break;
+      case 'fanfare': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .11, i === 6 ? .9 : .2, .09, 'square')); break;
+      case 'no': tone(300, t, .15, .08, 'square', 200); tone(220, t + .12, .2, .08, 'square', 150); break;
+      case 'blip': tone(980, t, .06, .05, 'triangle'); break;
+      case 'pop': tone(600, t, .08, .08, 'sine', 1200); break;
+    }
+  }
+  function voice(who) { ensure(); if (!ctx || muted) return; const v = CAST[who] && CAST[who].voice; if (!v) return; const t = ctx.currentTime + .01; for (let i = 0; i < v[2]; i++) tone(v[0] * (1 + (Math.random() * .3 - .1)), t + i * .075, .065, .045, v[1]); }
+  function toggleMute() { muted = !muted; ensure(); if (master) master.gain.setTargetAtTime(muted ? 0 : CONFIG.volume, ctx.currentTime, .02); Object.values(TRACKS).forEach(el => { el.muted = muted; }); return muted; }
+  function duck(f) { duckF = f; if (!ctx || !cur) return; const t = T[cur]; if (t.mode === 'buffer') { const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(VOL * f, now + .4); } else if (t.mode === 'el') elFade(TRACKS[cur], CONFIG.volume * VOL * f * LV.m, .4); }
+  function setVol() { if (ctx && mbus) { mbus.gain.setTargetAtTime(LV.m, ctx.currentTime, .05); fx.gain.setTargetAtTime(.7 * LV.v, ctx.currentTime, .05); } if (cur && T[cur].mode === 'el') { clearInterval(TRACKS[cur]._f); TRACKS[cur].volume = CONFIG.volume * VOL * duckF * LV.m; } }
+  function state() { return { cur, ctx: ctx && ctx.state, modes: Object.fromEntries(Object.keys(T).map(k => [k, T[k].mode])) }; }
+  return { ensure, music, state, duck, setVol, play: () => music(want || 'museum'), sfx, voice, toggleMute, suspend() { if (ctx) ctx.suspend(); Object.values(TRACKS).forEach(el => { if (!el.paused) { el._wasOn = 1; el.pause(); } }); }, resume() { if (ctx) ctx.resume(); Object.values(TRACKS).forEach(el => { if (el._wasOn) { el._wasOn = 0; el.play().catch(() => {}); } }); } };
+})();
+document.addEventListener('visibilitychange', () => document.hidden ? Sound.suspend() : Sound.resume());
+(function volPanel() {
+  const b = $('#btnMute'); if (!b) return;
+  const css = document.createElement('style');
+  css.textContent = `#volP{position:fixed;z-index:9999;width:250px;padding:14px 16px 12px;border-radius:16px;background:#172B49;color:#F7F3E9;border:2px solid #B69A65;box-shadow:0 14px 40px rgba(0,0,0,.45);font:600 14px/1.3 system-ui,sans-serif}
+#volP[hidden]{display:none}#volP b{display:block;font-size:15px;margin-bottom:8px;color:#E9DFC9}
+#volP label{display:block;margin:8px 0 2px}#volP .rw{display:flex;align-items:center;gap:8px}#volP input{flex:1;accent-color:#B69A65;height:28px}
+#volP output{width:38px;text-align:right;font-variant-numeric:tabular-nums;color:#E9DFC9}
+#volP button{margin-top:10px;width:100%;padding:9px;border-radius:12px;border:1px solid #B69A65;background:rgba(255,255,255,.08);color:#F7F3E9;font:700 14px system-ui,sans-serif;cursor:pointer}
+#volP button[aria-pressed="true"]{background:#B69A65;color:#172B49}`;
+  document.head.appendChild(css);
+  const p = document.createElement('div'); p.id = 'volP'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Sound settings');
+  p.innerHTML = `<b>🔊 Sound</b><label for="vM">🎵 Music</label><div class="rw"><input type="range" id="vM" min="0" max="100" step="5"><output id="oM"></output></div>
+<label for="vV">🗣️ Voices &amp; sounds</label><div class="rw"><input type="range" id="vV" min="0" max="100" step="5"><output id="oV"></output></div>
+<button type="button" id="vMute" aria-pressed="false">🔇 Mute all</button>`;
+  document.body.appendChild(p);
+  const vM = p.querySelector('#vM'), vV = p.querySelector('#vV'), oM = p.querySelector('#oM'), oV = p.querySelector('#oV'), mu = p.querySelector('#vMute');
+  const show = () => { vM.value = Math.round(LV.m * 100); vV.value = Math.round(LV.v * 100); oM.textContent = vM.value + '%'; oV.textContent = vV.value + '%'; };
+  const save = () => { try { localStorage.setItem('kolejRasikh.vol', JSON.stringify(LV)); } catch (e) {} Sound.setVol(); dispatchEvent(new Event('rasikh:vol')); show(); };
+  vM.addEventListener('input', () => { LV.m = vM.value / 100; save(); });
+  vV.addEventListener('input', () => { LV.v = vV.value / 100; save(); });
+  vV.addEventListener('change', () => Sound.sfx('chime'));
+  mu.addEventListener('click', () => { const m = Sound.toggleMute(); b.textContent = m ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(m)); mu.setAttribute('aria-pressed', String(m)); mu.textContent = m ? '🔊 Sound on' : '🔇 Mute all'; dispatchEvent(new Event('rasikh:mute')); });
+  const place = () => { const r = b.getBoundingClientRect(); p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 8) + 'px'; p.style.left = Math.max(8, Math.min(innerWidth - 258, r.right - 250)) + 'px'; };
+  b.setAttribute('aria-label', 'Sound settings'); b.setAttribute('aria-haspopup', 'dialog');
+  b.addEventListener('click', e => { e.stopPropagation(); Sound.ensure(); p.hidden = !p.hidden; if (!p.hidden) { show(); place(); } });
+  document.addEventListener('pointerdown', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) p.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') p.hidden = true; });
+  addEventListener('resize', () => { if (!p.hidden) place(); });
+})();
+
+/* =========================================================
+   D. STAGE — layout, sprites, dialogue
+   ========================================================= */
+const stage = $('#stage'), arena = $('#arena'), fxL = $('#fx'), dlg = $('#dlg');
+const SL = { L: $('#sprL'), R: $('#sprR') }, onSide = { L: null, R: null };
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  stage.classList.toggle('wide', w >= 900 && h >= 600);
+  document.documentElement.style.setProperty('--dlgH', (w < 560 ? 124 : 150) + 'px');
+  sizeBook();
+}
+addEventListener('resize', layout); addEventListener('rasikh:fit', layout);
+
+function setSprite(side, who, emo) {
+  const el = SL[side], img = el.querySelector('img');
+  const src = A(who + '-' + emo) || A(who + '-neutral');
+  if (onSide[side] !== who) {
+    onSide[side] = who; el.querySelector('.tag').textContent = CAST[who].name; img.src = src;
+    el.classList.remove('empty');
+    anim(el, [{ transform: `translateX(${side === 'L' ? -60 : 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420 });
+  } else if (!img.src.endsWith(src.slice(-30))) {
+    img.src = src;
+    anim(img, [{ opacity: .4, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 220 });
+  }
+}
+function clearSprites() { ['L', 'R'].forEach(s => { onSide[s] = null; SL[s].classList.add('empty'); SL[s].classList.remove('dim'); }); }
+function emoteFx(side, emo) {
+  const el = SL[side], fr = el.querySelector('.fr'), face = dlg.querySelector('.face'), e = el.querySelector('.emote');
+  const targets = stage.classList.contains('wide') ? [fr] : [face];
+  const mv = {
+    shock: [{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(0)' }],
+    happy: [{ transform: 'translateY(0)' }, { transform: 'translateY(-16px)' }, { transform: 'translateY(0)' }],
+    excited: [{ transform: 'translateY(0)' }, { transform: 'translateY(-18px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }],
+    embarrassed: [{ transform: 'rotate(0)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(0)' }],
+    annoyed: [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }],
+    arguing: [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateX(' + (side === 'L' ? 14 : -14) + 'px)' }, { transform: 'scale(1)' }]
+  }[emo] || [{ transform: 'translateY(0)' }, { transform: 'translateY(-5px)' }, { transform: 'translateY(0)' }];
+  targets.forEach(t => anim(t, mv, { duration: emo === 'shock' ? 380 : 480, fill: 'none' }));
+  const ic = EMOTE[emo];
+  if (ic && stage.classList.contains('wide')) { e.textContent = ic; anim(e, [{ opacity: 0, transform: 'scale(.3) translateY(10px)' }, { opacity: 1, transform: 'scale(1.2)', offset: .3 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1) translateY(-10px)' }], { duration: 1400 }); }
+  if (emo === 'shock') { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+}
+
+let advance = null, skipping = false;
+function showLine(who, emo, text) {
+  const tx = dlg.querySelector('.tx'), nm = dlg.querySelector('.nm'), face = dlg.querySelector('.face');
+  text = text.replace('{name}', pupilName() || 'new student');
+  if (who && CAST[who]) {
+    let side = onSide.L === who ? 'L' : onSide.R === who ? 'R' : CAST[who].side;
+    setSprite(side, who, emo);
+    ['L', 'R'].forEach(s => SL[s].classList.toggle('dim', s !== side && !!onSide[s]));
+    nm.textContent = CAST[who].name; face.classList.remove('none'); face.querySelector('img').src = A(who + '-' + emo) || A(who + '-neutral');
+    tx.classList.remove('sys'); emoteFx(side, emo); Sound.voice(who);
+  } else { nm.textContent = ''; face.classList.add('none'); tx.classList.add('sys'); ['L', 'R'].forEach(s => SL[s].classList.toggle('dim', !!onSide[s])); }
+  tx.innerHTML = esc(text).replace(/\[\[(.+?)\]\]/g, '<b class="gw">$1</b>');
+  anim(tx, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260 });
+}
+/* say(): show a line and wait for a tap (or auto time) */
+function say(who, emo, text, auto) {
+  const t = TOK;
+  showLine(who, emo, text);
+  dlg.querySelector('.nx').style.visibility = auto ? 'hidden' : 'visible';
+  return new Promise(res => {
+    const done = () => { if (t !== TOK) return; advance = null; res(); };
+    advance = done;
+    if (skipping) setTimeout(done, 40);
+    else if (auto) setTimeout(() => { if (advance === done) done(); }, auto);
+  });
+}
+async function talk(lines) { for (const l of lines) await say(l[0], l[1], l[2]); }
+/* prompt(): an instruction line while the pupil plays (no tap needed) */
+function prompt(who, emo, text) { skipping = false; $('#skip').hidden = true; showLine(who, emo, text); dlg.querySelector('.nx').style.visibility = 'hidden'; advance = null; }
+function nextLine() { if (advance) { Sound.sfx('blip'); advance(); } }
+dlg.addEventListener('click', nextLine);
+dlg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextLine(); } });
+$('#skip').addEventListener('click', e => { e.stopPropagation(); skipping = true; if (advance) advance(); });
+function talking(on) { $('#skip').hidden = !on; if (!on) skipping = false; }
+
+/* fx helpers */
+function flash(o = .9, d = 380) { const f = document.createElement('div'); f.className = 'flash'; fxL.appendChild(f); const a = anim(f, [{ opacity: o }, { opacity: 0 }], { duration: d }); if (a) a.onfinish = () => f.remove(); else f.remove(); }
+async function bandTitle(small, big, ms = 1500) {
+  Sound.sfx('whoosh');
+  const b = document.createElement('div'); b.className = 'band'; b.innerHTML = `<small>${esc(small)}</small><b>${esc(big)}</b>`; fxL.appendChild(b);
+  anim(b, [{ transform: 'translate(-110%,-50%)' }, { transform: 'translate(0,-50%)', offset: .18 }, { transform: 'translate(0,-50%)', offset: .82 }, { transform: 'translate(110%,-50%)' }], { duration: ms, easing: 'ease-in-out' });
+  await new Promise(r => setTimeout(r, RM ? 300 : ms)); b.remove();
+}
+function burstAt(box, x, y, color, n = 14) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'); s.className = 'spark'; s.style.setProperty('--c', color); s.style.left = x + 'px'; s.style.top = y + 'px'; box.appendChild(s);
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 90;
+    const an = anim(s, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.1,.7,.3,1)' });
+    if (an) an.onfinish = () => s.remove(); else s.remove();
+  }
+}
+function confetti(n = 60) {
+  const cols = ['#ffe3a1', '#B69A65', '#c8372d', '#F7F3E9', '#5b8cff', '#3fb58a'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'confetti'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length]; fxL.appendChild(c);
+    const an = anim(c, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translate(${Math.random() * 120 - 60}px, ${stage.clientHeight + 40}px) rotate(${Math.random() * 900}deg)` }], { duration: 1800 + Math.random() * 1600, delay: Math.random() * 500, easing: 'cubic-bezier(.3,.2,.6,1)' });
+    if (an) an.onfinish = () => c.remove(); else c.remove();
+  }
+}
+
+
+
+/* =========================================================
+   E. ROOMS
+   ========================================================= */
+const pick = a => a[Math.random() * a.length | 0];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function sizeBook() {}
+saved.done = saved.done || []; saved.res = saved.res || {};
+const hud = $('#hud');
+function drawHud(cur) {
+  hud.innerHTML = CHAPTERS.map((c, i) => `<button type="button" class="pill${i === cur ? ' on' : ''}${saved.done.includes(i) ? ' done' : ''}" data-c="${i}" aria-label="Room ${i + 1}: ${esc(c[0])}"><b>${saved.done.includes(i) && i !== cur ? '✓' : c[1]}</b><span>${esc(c[0])}</span></button>`).join('');
+}
+hud.addEventListener('click', e => { const b = e.target.closest('.pill'); if (b && started) { Sound.sfx('blip'); runFrom(+b.dataset.c); } });
+function markDone(i) { if (!saved.done.includes(i)) saved.done.push(i); store.set(KEY, saved); }
+const setRes = (room, c, t, miss) => { saved.res[room] = { c, t, miss: miss || [] }; store.set(KEY, saved); };
+function walkHall(i) { const s = $('#strip'); s.style.transform = `translateX(${-i * 100 / 6}%)`; Sound.sfx('whoosh'); for (let k = 0; k < 4; k++) setTimeout(() => Sound.sfx('tick', .1), k * 220); }
+const gold = s => esc(s).replace(/\[\[(.+?)\]\]/g, '<b class="gw">$1</b>');
+
+async function runFrom(i) {
+  const t = ++TOK; advance = null; skipping = false;
+  for (let c = i; c < CH.length; c++) {
+    if (t !== TOK) return;
+    arena.innerHTML = ''; fxL.innerHTML = ''; drawHud(c); talking(true); clearSprites();
+    Sound.music('museum'); walkHall(c);
+    if (c === 0 && !saved.opened) { await opening(); saved.opened = 1; store.set(KEY, saved); if (t !== TOK) return; arena.innerHTML = ''; }
+    await bandTitle('ROOM ' + (c + 1), CHAPTERS[c][1] + ' ' + CHAPTERS[c][0]);
+    if (t !== TOK) return;
+    await CH[c]();
+    if (t !== TOK) return;
+    markDone(c);
+  }
+}
+
+/* ---------- opening: doors + the register ---------- */
+async function opening() {
+  const d = $('#doors');
+  Sound.sfx('thud');
+  anim(d.children[0], [{ transform: 'translateX(0)' }, { transform: 'translateX(-102%)' }], { duration: 1400, delay: 700, easing: 'cubic-bezier(.6,0,.3,1)' });
+  anim(d.children[1], [{ transform: 'translateX(0)' }, { transform: 'translateX(102%)' }], { duration: 1400, delay: 700, easing: 'cubic-bezier(.6,0,.3,1)' });
+  anim(d.children[2], [{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-80%)' }], { duration: 600, delay: 600 });
+  await new Promise(r => setTimeout(r, RM ? 100 : 2100)); d.remove(); flash(.4);
+  talking(true);
+  await say('uwais', 'excited', 'WELCOME to my museum! Entry is free. Hugs are RM5. 😎');
+  const reg = (R && R.name && R.name()) || '';
+  if (!saved.name && reg) { saved.name = reg; store.set(KEY, saved); }
+  if (!saved.name) {
+    await say('uwais', 'neutral', 'Let me check the register… hmm. Your name is SMUDGED. 😅');
+    prompt('uwais', 'happy', 'What’s your name? Type it here! ✍️');
+    saved.name = await askName(); store.set(KEY, saved); if (R && R.setName && !(R.hasCard && R.hasCard())) R.setName(saved.name); talking(true);
+    await say('uwais', 'excited', `${saved.name}! What a museum-worthy name!`);
+  } else await say('uwais', 'happy', `${saved.name}! You’re on my VIP list! ⭐`);
+  await say('naim', 'annoyed', 'There is no VIP list.');
+  await say('uwais', 'embarrassed', 'There is NOW. Anyway… let’s learn [[for]] and [[since]]!');
+}
+function askName() {
+  return new Promise(res => {
+    arena.innerHTML = `<form class="card2" id="nf" style="width:min(460px,100%)"><h3>📒 The Register</h3><label for="nIn" style="font:700 15px/1.3 var(--game)">Your name (first name is enough)</label><div class="nameF"><input id="nIn" maxlength="24" autocomplete="off" placeholder="Type your name"><button class="okb" type="submit">OK</button></div></form>`;
+    const f = $('#nf'), inp = $('#nIn'); setTimeout(() => inp.focus(), 60);
+    f.addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim().replace(/[^\p{L}\p{M} .'’-]/gu, '').slice(0, 24); if (!v) { inp.focus(); return; } Sound.sfx('chime'); arena.innerHTML = ''; res(v.split(/\s+/).slice(0, 2).join(' ')); });
+  });
+}
+
+/* ---------- Room 1: the Time Machine ---------- */
+const Y0 = 2016, Y1 = 2026;
+function timeline(box, mode) {
+  return new Promise(res => {
+    const t = TOK;
+    const N = Y1 - Y0, pc = y => (y - Y0) / N * 100;
+    box.innerHTML = `<div class="tlw"><div class="cap">${mode === 'since' ? '📌 SINCE = a starting point' : '↔️ FOR = a length of time'}</div><div class="tl" id="tl">
+      <div class="track"></div>${Array.from({ length: N + 1 }, (_, i) => `<div class="tick" style="left:${i / N * 100}%"></div><div class="yr${(mode === 'since' && Y0 + i === 2020) ? ' tg' : ''}" style="left:${i / N * 100}%">${Y0 + i}</div>`).join('')}
+      <div class="now" style="left:100%">NOW</div><div class="bar" id="bar" style="left:100%;width:0"></div>
+      ${mode === 'since' ? `<div class="pin pulseT" id="pin" style="left:0%" role="slider" aria-label="Pin. Drag it to 2020." tabindex="0">📌</div>` : `<div class="hdl pulseT" id="hdl" style="left:100%" role="slider" aria-label="Drag to stretch the bar to 3 years" tabindex="0">↔</div>`}
+    </div></div>`;
+    const tl = box.querySelector('#tl'), bar = box.querySelector('#bar'), h = box.querySelector(mode === 'since' ? '#pin' : '#hdl');
+    let drag = false, idx = mode === 'since' ? 0 : N, done = false;
+    const place = i => { idx = Math.max(0, Math.min(N, i)); h.style.left = pc(Y0 + idx) + '%'; if (mode === 'for') { bar.style.left = pc(Y0 + idx) + '%'; bar.style.width = (N - idx) / N * 100 + '%'; tl.querySelectorAll('.lbl').forEach(x => x.remove()); if (N - idx) { const l = document.createElement('div'); l.className = 'lbl'; l.style.background = 'var(--navy)'; l.style.left = (pc(Y0 + idx) + 100) / 2 + '%'; l.textContent = `for ${N - idx} year${N - idx > 1 ? 's' : ''}`; tl.appendChild(l); } } };
+    const fromX = x => { const r = tl.getBoundingClientRect(); return Math.round((x - r.left) / r.width * N); };
+    const check = () => {
+      if (done || t !== TOK) return;
+      const ok = mode === 'since' ? Y0 + idx === 2020 : N - idx === 3;
+      if (ok) {
+        done = true; h.classList.remove('pulseT'); Sound.sfx('chime');
+        if (mode === 'since') { bar.style.left = pc(2020) + '%'; bar.style.width = (100 - pc(2020)) + '%'; }
+        const l = document.createElement('div'); l.className = 'lbl'; l.style.left = mode === 'since' ? pc(2020) + '%' : (pc(Y0 + idx) + 100) / 2 + '%';
+        l.textContent = mode === 'since' ? 'since 2020 ✔' : 'for 3 years ✔'; tl.querySelectorAll('.lbl').forEach(x => x.remove()); tl.appendChild(l);
+        anim(l, [{ transform: 'translateX(-50%) scale(2)', opacity: 0 }, { transform: 'translateX(-50%) scale(1)', opacity: 1 }], { duration: 350 });
+        setTimeout(res, 900);
+      } else if (!drag) { Sound.sfx('no'); }
+    };
+    h.addEventListener('pointerdown', e => { drag = true; try { h.setPointerCapture(e.pointerId); } catch (x) {} Sound.sfx('tick', .3); });
+    h.addEventListener('pointermove', e => { if (!drag) return; const i = fromX(e.clientX); if (i !== idx) { place(i); Sound.sfx('tick', i / N); } });
+    const up = () => { if (!drag) return; drag = false; check(); if (!done) { if (mode === 'since') showLine('uwais', 'happy', 'Drop the pin on [[2020]], the year I started! 📌'); else showLine('naim', 'explain', 'Stretch the bar to show [[3 years]]. Count them!'); dlg.querySelector('.nx').style.visibility = 'hidden'; } };
+    h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    tl.addEventListener('click', e => { if (e.target === h || done) return; place(fromX(e.clientX)); check(); });
+    h.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { place(idx + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { place(idx - 1); e.preventDefault(); } if (e.key === 'Enter' || e.key === ' ') { check(); e.preventDefault(); } });
+  });
+}
+async function room1() {
+  arena.innerHTML = `<div class="card2" id="tm"><h3>⏳ The Time Machine</h3><div id="tmA"></div><div id="tmB"></div></div>`;
+  anim($('#tm'), [{ transform: 'scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 400 });
+  await say('uwais', 'happy', 'I have been a chef [[since]] 2020. 2020 is when I STARTED.');
+  prompt('uwais', 'excited', 'Drag the pin 📌 to 2020!');
+  await timeline($('#tmA'), 'since');
+  talking(true);
+  await say('uwais', 'excited', 'SINCE + a starting point: since 2020, since Monday, since I was seven!');
+  await say('naim', 'confident', 'I have wanted to be a police officer [[for]] 3 years. 3 years is HOW LONG.');
+  prompt('naim', 'explain', 'Drag the ↔ handle to stretch the bar to 3 years!');
+  await timeline($('#tmB'), 'for');
+  talking(true);
+  await say('naim', 'explain', 'FOR + a length of time: for 3 years, for two weeks, for a long time.');
+  await say('uwais', 'excited', 'I’ve been handsome SINCE birth. FOR my whole life. 😎');
+  await say('naim', 'annoyed', 'Please stop.');
+  setRes('time', 2, 2);
+}
+
+/* ---------- Room 2: the Sorting Machine ---------- */
+async function room2() {
+  await say('uwais', 'excited', 'My SORTING MACHINE! I built it myself! (It only exploded twice.) 🤖');
+  prompt('uwais', 'happy', 'Drag each card into the FOR tube or the SINCE tube! (Or tap a tube.)');
+  const deck = shuffle(SORT);
+  arena.innerHTML = `<div class="sortm"><div class="prog" id="prog">${deck.map(() => '<i></i>').join('')}</div><div class="belt" id="belt"></div>
+    <div class="tubes"><button type="button" class="tube" data-t="for"><b>FOR</b><small>↔️ how long</small></button><button type="button" class="tube" data-t="since"><b>SINCE</b><small>📌 starting point</small></button></div><div class="why" id="why"></div></div>`;
+  const t = TOK; let i = 0, score = 0, locked = false; const miss = [];
+  await new Promise(res => {
+    const show = () => {
+      if (t !== TOK) return;
+      if (i >= deck.length) return res();
+      const c = document.createElement('div'); c.className = 'tcard'; c.textContent = deck[i][0]; $('#belt').appendChild(c);
+      anim(c, [{ transform: 'translateX(320px)' }, { transform: 'none' }], { duration: 450, fill: 'none' }); Sound.sfx('pop');
+      let sx, sy, down = false, moved = false;
+      c.addEventListener('pointerdown', e => { down = true; moved = false; sx = e.clientX; sy = e.clientY; try { c.setPointerCapture(e.pointerId); } catch (x) {} });
+      c.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.hypot(dx, dy) > 6) moved = true; c.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 25}deg)`; $$('.tube').forEach(b => b.classList.remove('over')); c.style.visibility = 'hidden'; const el = document.elementFromPoint(e.clientX, e.clientY); c.style.visibility = ''; const tb = el && el.closest && el.closest('.tube'); if (tb) tb.classList.add('over'); });
+      c.addEventListener('pointerup', e => { if (!down) return; down = false; $$('.tube').forEach(b => b.classList.remove('over')); if (!moved) return; c.style.visibility = 'hidden'; const el = document.elementFromPoint(e.clientX, e.clientY); c.style.visibility = ''; const tb = el && el.closest && el.closest('.tube'); if (tb) pick(tb.dataset.t, tb); else c.style.transform = ''; });
+    };
+    const pick = async (tt, tb) => {
+      if (locked || i >= deck.length) return; locked = true;
+      const [w, a] = deck[i], c = $('#belt .tcard'), ok = tt === a, right = $(`.tube[data-t="${a}"]`);
+      $('#prog').children[i].className = ok ? 'y' : 'n';
+      if (ok) { score++; Sound.sfx('chime'); tb.classList.add('good'); $('#why').textContent = a === 'since' ? `✔ since ${w} (a starting point)` : `✔ for ${w} (how long)`; }
+      else { Sound.sfx('no'); tb.classList.add('bad'); right.classList.add('good'); $('#why').textContent = a === 'since' ? `“${w}” is a starting point → SINCE ${w}` : `“${w}” is a length of time → FOR ${w}`; miss.push(`${a} ${w}`); }
+      if (c) { const r = right.getBoundingClientRect(), cr = c.getBoundingClientRect(); anim(c, [{ transform: c.style.transform || 'none' }, { transform: `translate(${r.left + r.width / 2 - cr.left - cr.width / 2}px,${r.top + 20 - cr.top}px) scale(.3)`, opacity: 0 }], { duration: 420 }); }
+      await wait(ok ? 650 : 1500); if (t !== TOK) return;
+      $$('.tube').forEach(b => b.classList.remove('good', 'bad')); $('#belt').innerHTML = ''; i++; locked = false; show();
+    };
+    $$('.tube').forEach(b => b.addEventListener('click', () => pick(b.dataset.t, b)));
+    show();
+  });
+  setRes('sort', score, deck.length, miss);
+  talking(true);
+  Sound.sfx(score >= 6 ? 'fanfare' : 'chime');
+  await say('uwais', score >= 6 ? 'excited' : 'happy', `${score} out of 8! ${score >= 6 ? 'My machine is DANCING! 💃' : 'Not bad! The machine believes in you.'}`);
+}
+
+/* ---------- Room 3: Fix Uwais's Plaques (+ the Naim look-alike joke) ---------- */
+async function room3() {
+  await say('uwais', 'happy', 'My GALLERY! I wrote every plaque myself. They are PERFECT. ✨');
+  await say('arjuna', 'thinking', '…Are they, though?');
+  const t = TOK, fixed = {}; let score = 0; const miss = [];
+  const gallery = () => {
+    arena.innerHTML = `<div class="gallery" id="gal">${PLAQUES.map((p, i) => `<button type="button" class="frame${fixed[p.k] ? ' done' : ' todo'}" data-i="${i}"><img src="${A(fixed[p.k] ? p.k + '-happy' : p.k)}" alt=""><b>${esc(p.name)}</b></button>`).join('')}</div>`;
+  };
+  gallery();
+  prompt('uwais', 'happy', 'Tap a painting to bring it to life! 🖼️');
+  let jokeDone = false;
+  await new Promise(res => {
+    const open = async i => {
+      const p = PLAQUES[i];
+      if (p.k === 'pilot' && !jokeDone) {
+        jokeDone = true; talking(true);
+        arena.innerHTML = `<div class="card2" style="width:min(360px,100%);text-align:center"><div class="plq" style="grid-template-columns:1fr"><div class="pimg" style="max-width:220px;margin:0 auto"><img src="${A('pilot')}" alt="Captain Haris"></div></div></div>`;
+        Sound.sfx('chime'); flash(.5);
+        await say('uwais', 'shock', 'WAIT. Captain Haris looks EXACTLY like NAIM! 😱');
+        await say('naim', 'annoyed', 'No, he doesn’t.');
+        await say('uwais', 'excited', 'Same hair! Same serious face! Same “I’m too cool for this” eyes!');
+        await say('naim', 'arguing', 'I am TWELVE.');
+        await say('arjuna', 'happy', '…He does look a bit like you, Naim.');
+        await say('naim', 'annoyed', 'Traitor.');
+        await say('naim', 'confident', 'Fine. At least I’ll be a handsome pilot one day. 😏');
+        if (t !== TOK) return;
+      }
+      plaque(i);
+    };
+    const plaque = i => {
+      const p = PLAQUES[i];
+      const parts = p.text.split(/(\{[^}]+\})/); let wrongTry = false;
+      const words = parts.map(s => s.startsWith('{') ? `<span class="w" data-bad="1">${s.slice(1, -1).split('|')[0]}</span>` : s.split(/(\s+)/).map(w => /\S/.test(w) ? `<span class="w">${esc(w)}</span>` : w).join('')).join('');
+      arena.innerHTML = `<div class="card2"><div class="plq"><div class="pimg"><img src="${A(p.k)}" alt="${esc(p.name)}"></div><div><div class="brass"><h4>🖼️ ${esc(p.name)} · ${esc(p.job)}</h4><p id="ptext">${words}</p></div><div class="fixpop" id="fixpop"></div><div class="hint2" id="ph">👆 Tap the WRONG word!</div></div></div></div>`;
+      talking(false); prompt('uwais', 'embarrassed', 'Hmm… one word is wrong. Tap it! 🔍');
+      $('#ptext').addEventListener('click', e => {
+        const w = e.target.closest('.w'); if (!w || w.classList.contains('fixed')) return;
+        if (!w.dataset.bad) { Sound.sfx('no'); wrongTry = true; w.classList.add('no'); setTimeout(() => w.classList.remove('no'), 400); $('#ph').textContent = 'That word is fine! Look for “for” or “since”.'; return; }
+        Sound.sfx('blip');
+        const right = p.text.match(/\{[^|]+\|([^}]+)\}/)[1];
+        $('#fixpop').innerHTML = ['for', 'since'].map(o => `<button type="button" data-o="${o}">${o}</button>`).join('');
+        $('#ph').textContent = 'Which word is correct?';
+        $('#fixpop').onclick = async ev => {
+          const b = ev.target.closest('button'); if (!b) return;
+          if (b.dataset.o !== right) { Sound.sfx('no'); wrongTry = true; b.classList.add('no'); $('#ph').textContent = right === 'for' ? 'Is it a starting point or HOW LONG? 🤔' : 'Is it HOW LONG or a STARTING POINT? 🤔'; return; }
+          w.textContent = right; w.classList.add('fixed'); $('#fixpop').innerHTML = ''; Sound.sfx('chime');
+          fixed[p.k] = true; if (!wrongTry) score++; else miss.push(p.text.replace(/\{[^|]+\|([^}]+)\}/, '$1'));
+          $('#ph').textContent = '✔ Fixed! ' + (right === 'for' ? 'FOR + how long' : 'SINCE + a starting point');
+          showLine('uwais', 'shock', pick(['WHO wrote this?! 😱', 'How did THAT get there?!', 'A typo! In MY museum?!'])); dlg.querySelector('.nx').style.visibility = 'hidden';
+          await wait(1500); if (t !== TOK) return;
+          if (Object.keys(fixed).length === PLAQUES.length) return res();
+          gallery(); prompt('arjuna', 'neutral', `${PLAQUES.length - Object.keys(fixed).length} more to fix. Tap the next painting.`);
+        };
+      });
+    };
+    arena.addEventListener('click', function h(e) { const f = e.target.closest('.frame'); if (!f || t !== TOK) return; if (fixed[PLAQUES[+f.dataset.i].k]) return; Sound.sfx('flip'); open(+f.dataset.i); });
+  });
+  talking(true);
+  await say('arjuna', 'happy', 'Who wrote them all wrong?');
+  await say('uwais', 'embarrassed', '…A ghost. A very handsome ghost.');
+  // two quick reading questions (details from the plaques)
+  let dq = 0;
+  for (const [q, opts, a] of DETAIL_Q) {
+    arena.innerHTML = `<div class="card2" style="text-align:center"><h3>🔎 Museum Quiz</h3><p style="font:800 clamp(18px,2.6vw,22px)/1.3 var(--game);margin:4px 0">${esc(q)}</p><div class="qrow" id="qr">${opts.map((o, i) => `<button type="button" class="qbtn" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="hint2" id="qh"></div></div>`;
+    prompt('naim', 'explain', 'Read the plaques carefully… then answer.');
+    let first = true;
+    await new Promise(res => { $('#qr').onclick = e => { const b = e.target.closest('.qbtn'); if (!b) return; if (+b.dataset.i === a) { b.classList.add('ok'); Sound.sfx('chime'); if (first) dq++; else miss.push(q + ' → ' + opts[a]); setTimeout(res, 700); } else { first = false; b.classList.add('no'); Sound.sfx('no'); $('#qh').textContent = 'Try again!'; } }; });
+    if (t !== TOK) return;
+  }
+  setRes('plaque', score + dq, PLAQUES.length + DETAIL_Q.length, miss);
+  talking(true);
+  await say('naim', 'cheeky', 'Plaques fixed. The ghost is fired. 😉');
+}
+
+/* ---------- Room 4: the Sentence Builder (with the firefighter) ---------- */
+async function room4() {
+  arena.innerHTML = `<div class="card2" style="width:min(300px,100%);text-align:center"><div class="pimg" style="border:8px solid #b69a65"><img src="${A('firefighter')}" alt="Encik Rahman" style="display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 5%"></div></div>`;
+  Sound.sfx('chime');
+  await say('uwais', 'excited', 'NEW EXHIBIT: Encik Rahman the firefighter! 🚒');
+  await say('arjuna', 'happy', 'FIREFIGHTER! I have wanted this job [[since]] I was seven! For FIVE years!');
+  await say('uwais', 'happy', 'Look at him. He’s so happy. 🥹');
+  await say('arjuna', 'explain', 'Let’s build sentences about him. Tap the words in the right order.');
+  const t = TOK; let score = 0; const miss = [];
+  for (let s = 0; s < BUILD.length; s++) {
+    const words = BUILD[s].filter(w => w[0] !== '+'), extra = BUILD[s].find(w => w[0] === '+').slice(1);
+    const pool = shuffle(words.concat([extra]));
+    arena.innerHTML = `<div class="card2"><h3>🧩 Sentence ${s + 1} of 2</h3><div class="sb"><div class="pimg" style="border:6px solid #b69a65"><img src="${A(s ? 'firefighter-happy' : 'firefighter')}" alt="" style="display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 5%"></div>
+      <div><div class="slots" id="slots">${words.map(w => `<span class="slot2">${esc(w)}</span>`).join('')}</div><div class="pool" id="pool">${pool.map((w, i) => `<button type="button" class="tile" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div><div class="hint2" id="bh">Tap the first word!</div></div></div></div>`;
+    prompt('arjuna', 'neutral', s ? 'One more! This time about where he works.' : 'Start with WHO. Then what he has been…');
+    let n = 0, clean = true;
+    await new Promise(res => {
+      $('#pool').onclick = e => {
+        const b = e.target.closest('.tile'); if (!b || b.classList.contains('used')) return;
+        if (b.dataset.w !== words[n]) { Sound.sfx('no'); clean = false; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); $('#bh').textContent = (b.dataset.w === extra) ? (extra === 'since' ? '“15 years” is HOW LONG → use FOR.' : '“2011” is a STARTING POINT → use SINCE.') : 'Not that one yet. What comes next?'; return; }
+        b.classList.add('used'); const sl = $('#slots').children[n]; sl.classList.add('f'); Sound.sfx('pop'); n++;
+        $('#bh').textContent = n < words.length ? '✔ Next word!' : '';
+        if (n === words.length) { Sound.sfx('fanfare'); $('#pool').insertAdjacentHTML('afterend', `<div class="goldline">✨ ${esc(words.join(' '))}</div>`); setTimeout(res, 1400); }
+      };
+    });
+    if (t !== TOK) return;
+    if (clean) score++; else miss.push(words.join(' '));
+  }
+  setRes('build', score, BUILD.length, miss);
+  talking(true);
+  await say('arjuna', 'happy', 'Perfect sentences. Encik Rahman would be proud. 🚒');
+}
+
+/* ---------- Room 5: My Museum Card (independent writing) ---------- */
+const NUMW = 'a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty|thirty|forty|fifty|many|a few|some|\\d+';
+const isDur = s => new RegExp(`^(${NUMW})( long)? (years?|months?|weeks?|days?|hours?|minutes?)( now)?$|^a long time$|^ages$`, 'i').test(s);
+const isPoint = s => /^\d{4}$/.test(s) || /^(last|this) (week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i.test(s) || /^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|january|february|march|april|may|june|july|august|september|october|november|december)( \d{4})?$/i.test(s) || /^(i|he|she|they|we) (was|were) (\d+|a baby|young|little|small)( years old)?$/i.test(s) || /^\d{1,2}(:\d\d)? ?(am|pm|o'clock)?$/i.test(s) && !/^\d{1,2}$/.test(s);
+function cardSentence(who, job, prep, time) {
+  const an = /^[aeiou]/i.test(job) ? 'an' : 'a';
+  const subj = who === 'me' ? 'I have' : WHO.find(w => w[0] === who)[2] + ' has';
+  return `${subj} been ${job === 'student' && who === 'me' ? 'a student' : an + ' ' + job} ${prep} ${time}.`;
+}
+async function room5() {
+  await say('uwais', 'excited', 'Now YOU are the curator! Make your OWN museum exhibit! 🖼️');
+  await say('uwais', 'happy', 'Choose a person you know. No real names needed. Your card stays on this device. 🔒');
+  const t = TOK, st = { who: null, job: null, prep: null };
+  // step 1: who
+  arena.innerHTML = `<div class="card2"><h3>✍️ Step 1: Who is your exhibit?</h3><div class="opts2" id="o1">${WHO.map(w => `<button type="button" class="ob" data-v="${w[0]}"><i>${w[1]}</i>${esc(w[2])}</button>`).join('')}</div></div>`;
+  prompt('uwais', 'happy', 'Step 1: pick a person!');
+  st.who = await new Promise(res => { $('#o1').onclick = e => { const b = e.target.closest('.ob'); if (b) { Sound.sfx('blip'); res(b.dataset.v); } }; });
+  if (t !== TOK) return;
+  arena.innerHTML = `<div class="card2"><h3>✍️ Step 2: What is their job?</h3><div class="opts2" id="o2">${JOBS.map(j => `<button type="button" class="ob" data-v="${j[0]}"><i>${j[1]}</i>${esc(j[0])}</button>`).join('')}</div></div>`;
+  prompt('uwais', 'happy', 'Step 2: pick a job!');
+  st.job = await new Promise(res => { $('#o2').onclick = e => { const b = e.target.closest('.ob'); if (b) { Sound.sfx('blip'); res(b.dataset.v); } }; });
+  if (t !== TOK) return;
+  const subj = st.who === 'me' ? 'I have' : WHO.find(w => w[0] === st.who)[2] + ' has', an = /^[aeiou]/i.test(st.job) ? 'an' : 'a';
+  arena.innerHTML = `<div class="card2"><h3>✍️ Step 3: Finish the sentence</h3>
+    <div class="frameS"><span>${esc(subj)} been ${an} ${esc(st.job)}</span><span class="tog" id="tog"><button type="button" data-p="for" aria-pressed="false">for</button><button type="button" data-p="since" aria-pressed="false">since</button></span><input id="tIn" maxlength="28" autocomplete="off" placeholder="e.g. 10 years / 2015" aria-label="Time"><span>.</span></div>
+    <div class="extra"><label for="xIn">⭐ Bonus (optional): write one more sentence about them.</label><input id="xIn" maxlength="80" autocomplete="off" placeholder="e.g. She loves her job."></div>
+    <div class="row" style="margin-top:12px;display:flex;gap:10px;align-items:center"><button class="okb" type="button" id="chk">✔ Check my sentence</button></div><div class="hint2" id="wh"></div></div>`;
+  prompt('uwais', 'excited', 'Step 3: choose FOR or SINCE, then type the time!');
+  $('#tog').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.prep = b.dataset.p; $$('#tog button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); Sound.sfx('tick'); };
+  let tries = 0;
+  const res5 = await new Promise(res => {
+    $('#chk').onclick = () => {
+      const time = $('#tIn').value.trim().replace(/[.!]+$/, '').replace(/\s+/g, ' ');
+      const wh = $('#wh');
+      if (!st.prep) { Sound.sfx('no'); wh.textContent = 'Choose FOR or SINCE first! 👆'; return; }
+      if (!time) { Sound.sfx('no'); wh.textContent = 'Type a time, like “10 years” or “2015”.'; $('#tIn').focus(); return; }
+      tries++;
+      if (st.prep === 'since' && isDur(time)) { Sound.sfx('no'); wh.textContent = `“${time}” is HOW LONG ↔️ → use FOR.`; return; }
+      if (st.prep === 'for' && isPoint(time)) { Sound.sfx('no'); wh.textContent = `“${time}” is a STARTING POINT 📌 → use SINCE.`; return; }
+      Sound.sfx('chime'); res({ time, ok: tries === 1 });
+    };
+  });
+  if (t !== TOK) return;
+  const sentence = cardSentence(st.who, st.job, st.prep, res5.time), extra = $('#xIn').value.trim().slice(0, 80);
+  const emoji = (JOBS.find(j => j[0] === st.job) || [0, '⭐'])[1];
+  saved.card = { sentence, extra, emoji }; store.set(KEY, saved);
+  setRes('card', res5.ok ? 1 : 0, 1, res5.ok ? [] : [sentence]);
+  arena.innerHTML = `<div class="exhibit"><div class="newex" id="nx">NEW EXHIBIT!</div><div class="exframe">${emoji}</div><div class="exbrass">${esc(sentence)}${extra ? ' ' + esc(extra) : ''}<small>Curated by ${esc(saved.name || 'a Kolej Rasikh student')} · Uwais’s Museum of Cool Jobs</small></div><div style="display:flex;gap:10px"><button class="ghost" type="button" id="savePic">📸 Save picture</button></div></div>`;
+  anim($('#nx'), [{ transform: 'rotate(-6deg) scale(3)', opacity: 0 }, { transform: 'rotate(-6deg) scale(1)', opacity: 1 }], { duration: 450 });
+  Sound.sfx('fanfare'); flash(.6); confetti(70);
+  $('#savePic').onclick = () => savePicture(sentence, extra, emoji);
+  talking(true);
+  await say('uwais', 'excited', 'BEAUTIFUL! It’s going next to my own portrait! 🥹');
+  await say('naim', 'cheeky', 'You don’t have a portrait.');
+  await say('uwais', 'embarrassed', 'Not YET.');
+}
+function savePicture(sentence, extra, emoji) {
+  const c = document.createElement('canvas'); c.width = 720; c.height = 960; const g = c.getContext('2d');
+  g.fillStyle = '#172B49'; g.fillRect(0, 0, 720, 960);
+  g.fillStyle = '#B69A65'; g.fillRect(120, 110, 480, 560); g.fillStyle = '#7d6537'; g.fillRect(140, 130, 440, 520);
+  const gr = g.createRadialGradient(360, 360, 20, 360, 390, 300); gr.addColorStop(0, '#fff6d8'); gr.addColorStop(1, '#e9c97e'); g.fillStyle = gr; g.fillRect(150, 140, 420, 500);
+  g.font = '200px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, 360, 390);
+  g.fillStyle = '#D9C08A'; g.font = '800 38px Cinzel, Georgia, serif'; g.fillText('NEW EXHIBIT!', 360, 60);
+  g.fillStyle = '#e9d39b'; g.fillRect(60, 700, 600, 210); g.fillStyle = '#2a1d10'; g.font = '700 30px "Baloo 2", sans-serif';
+  const words = (sentence + (extra ? ' ' + extra : '')).split(' '); let line = '', y = 750;
+  words.forEach(w => { if (g.measureText(line + w).width > 540) { g.fillText(line.trim(), 360, y); line = ''; y += 40; } line += w + ' '; }); g.fillText(line.trim(), 360, y);
+  g.font = '600 20px Inter, sans-serif'; g.fillStyle = '#6b5a3a'; g.fillText('Curated by ' + (saved.name || 'a Kolej Rasikh student') + ' · Kolej Rasikh', 360, 885);
+  try { $('#picImg').src = c.toDataURL('image/png'); $('#picModal').hidden = false; Sound.sfx('chime'); } catch (e) { msg('Sorry, the picture could not be made here.'); }
+}
+$('#picClose').addEventListener('click', () => { $('#picModal').hidden = true; });
+
+/* ---------- Room 6: Final Exhibit Exam (Tense song) + dashboard ---------- */
+async function room6() {
+  await say('uwais', 'shock', 'Oh no… the MUSEUM INSPECTOR is here! 😰');
+  await say('naim', 'cheeky', 'That’s just Arjuna in a hat.');
+  await say('arjuna', 'neutral', 'Final Exhibit Exam. 5 questions. 15 seconds each. Good luck.');
+  const t = TOK;
+  Sound.music('tense');
+  await examBands();
+  if (t !== TOK) return;
+  talking(false); prompt('arjuna', 'neutral', 'Choose the right word to fill the gap! ⏱️');
+  const ex = document.createElement('div'); ex.className = 'exam'; arena.appendChild(ex);
+  let score = 0; const miss = [];
+  for (let q = 0; q < EXAM.length; q++) {
+    const [s, opts, a] = EXAM[q];
+    ex.innerHTML = `<div class="th"><span>⚡ ${q + 1}/5</span><div class="tbar"><i id="eb"></i></div><span>⭐ ${score}</span></div><div class="q">${esc(s).replace('___', '<span class="gap" id="gap">?</span>')}</div><div class="ans" id="ans">${shuffle(opts).map(o => `<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb" id="efb"></div>`;
+    anim(ex.querySelector('.q'), [{ transform: 'scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
+    const got = await new Promise(res => {
+      const t0 = performance.now(); let done = false;
+      const iv = setInterval(() => { const p = 1 - (performance.now() - t0) / (CONFIG.examSeconds * 1000); const eb = $('#eb'); if (eb) eb.style.transform = `scaleX(${Math.max(0, p)})`; if (p < .33 && !iv._w) { iv._w = 1; Sound.sfx('tick', .9); } if (p <= 0) fin(null); }, 80);
+      const fin = o => { if (done) return; done = true; clearInterval(iv); res(o); };
+      $('#ans').onclick = e => { const b = e.target.closest('button'); if (b) fin(b.dataset.o); };
+    });
+    if (t !== TOK) return;
+    const ok = got === a; if (ok) score++; else miss.push(s.replace('___', a));
+    $$('#ans button').forEach(b => { if (b.dataset.o === a) b.classList.add('ok'); else if (b.dataset.o === got) b.classList.add('no'); });
+    $('#gap').textContent = a; $('#efb').textContent = ok ? pick(['CORRECT!', 'YES!', 'EXHIBIT APPROVED!']) : got ? 'NOT QUITE!' : 'TIME’S UP!'; $('#efb').style.color = ok ? '#7ff0b0' : '#ffb3a7';
+    Sound.sfx(ok ? 'chime' : 'no'); if (ok) flash(.25, 200);
+    await wait(1300); if (t !== TOK) return;
+  }
+  setRes('exam', score, EXAM.length, miss);
+  Sound.music('museum');
+  results(ex);
+  talking(true);
+  await say('arjuna', score >= 4 ? 'happy' : 'explain', score >= 4 ? 'Exam passed. The museum stays open! 😌' : 'Good try. Look at your mistakes, then play again!');
+  await say('uwais', 'excited', score >= 4 ? 'You’re officially a MUSEUM CURATOR! 🏅' : 'You’re still my favourite visitor! 💪');
+}
+async function examBands() {
+  Sound.sfx('bang'); flash(1, 300);
+  const a = document.createElement('div'); a.className = 'dbt a'; a.textContent = 'FINAL';
+  const b = document.createElement('div'); b.className = 'dbt b'; b.textContent = 'EXAM!';
+  fxL.append(a, b);
+  anim(a, [{ transform: 'translateX(-120%) rotate(-7deg)' }, { transform: 'translateX(0) rotate(-7deg)', offset: .2 }, { transform: 'translateX(3%) rotate(-7deg)', offset: .8 }, { transform: 'translateX(120%) rotate(-7deg)' }], { duration: 1700 });
+  anim(b, [{ transform: 'translateX(120%) rotate(-7deg)' }, { transform: 'translateX(0) rotate(-7deg)', offset: .2 }, { transform: 'translateX(-3%) rotate(-7deg)', offset: .8 }, { transform: 'translateX(-120%) rotate(-7deg)' }], { duration: 1700 });
+  setTimeout(() => Sound.sfx('whoosh'), 1300);
+  await new Promise(r => setTimeout(r, RM ? 200 : 1700)); a.remove(); b.remove();
+}
+function totals() {
+  const R5 = saved.res, keys = ['sort', 'plaque', 'build', 'card', 'exam'];
+  let c = 0, t = 0, miss = []; keys.forEach(k => { if (R5[k]) { c += R5[k].c; t += R5[k].t; miss = miss.concat(R5[k].miss || []); } });
+  return { c, t, miss };
+}
+function results(host) {
+  const T = totals(), ex = saved.res.exam || { c: 0, t: 5 };
+  const pct = T.t ? T.c / T.t : 0, stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
+  saved.plays = (saved.plays || 0) + 1; saved.best = Math.max(saved.best || 0, T.c); store.set(KEY, saved);
+  if (R) { R.record('knowledge', { score: T.c, total: T.t, done: true, extra: { exam: ex.c, stars } }); R.badge('museum-curator', 'Museum Curator'); }
+  const r = document.createElement('div'); r.className = 'res';
+  const row = k => saved.res[k] ? `${saved.res[k].c}/${saved.res[k].t}` : '–';
+  r.innerHTML = `<h3>${ex.c >= 4 ? '🏅 MUSEUM CURATOR!' : '💪 KEEP GOING!'}</h3><div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}">⭐</span>`).join('')}</div>
+    <div class="kpis"><div class="kpi"><b>${ex.c}/5</b><small>Final Exam</small></div><div class="kpi"><b>${row('sort')}</b><small>Sorting</small></div><div class="kpi"><b>${row('plaque')}</b><small>Plaques + quiz</small></div><div class="kpi"><b>${row('build')}</b><small>Sentences</small></div><div class="kpi"><b>${row('card')}</b><small>My card</small></div><div class="kpi"><b>${T.c}/${T.t}</b><small>Total</small></div></div>
+    <div class="mist"><h4>📝 Mistakes to review</h4>${T.miss.length ? `<ul>${T.miss.slice(0, 8).map(m => `<li>✔ <b>${esc(m)}</b></li>`).join('')}</ul>` : '<p style="margin:0;color:#7ff0b0;font:700 15px/1.3 var(--game)">No mistakes. Amazing! 🎉</p>'}</div>
+    <div class="row"><a class="big" id="goNext" href="#">Screening Room ▶</a><button class="ghost" type="button" id="again">🔁 Play again</button></div>`;
+  host.appendChild(r);
+  anim(r, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  Sound.sfx(stars >= 2 ? 'fanfare' : 'chime'); if (stars >= 2) confetti(80);
+  if (R) R.link($('#goNext'), 'screening', msg); else $('#goNext').addEventListener('click', e => e.preventDefault());
+  $('#again').onclick = () => runFrom(0);
+}
+const CH = [room1, room2, room3, room4, room5, room6];
+
+/* =========================================================
+   F. TEACHER MODE
+   ========================================================= */
+function dashHTML() {
+  const T = totals(), R5 = saved.res, nm = { time: 'Time Machine', sort: 'Sorting Machine (for/since)', plaque: 'Fix the Plaques + reading quiz', build: 'Sentence Builder', card: 'My Museum Card (own sentence)', exam: 'Final Exhibit Exam' };
+  return `<h4>📊 Evaluation Dashboard (this device)</h4><div class="dashk">${['sort', 'plaque', 'build', 'card', 'exam'].map(k => `<div class="kpi"><b>${R5[k] ? R5[k].c + '/' + R5[k].t : '–'}</b><small>${nm[k]}</small></div>`).join('')}<div class="kpi"><b>${T.c}/${T.t || 22}</b><small>Total (first try)</small></div><div class="kpi"><b>${saved.plays || 0}</b><small>Times finished</small></div></div>
+    ${saved.card ? `<p style="margin:12px 0 0"><b>Pupil’s own sentence:</b> “${esc(saved.card.sentence)}${saved.card.extra ? ' ' + esc(saved.card.extra) : ''}”</p>` : ''}
+    <p style="margin:10px 0 4px"><b>Mistakes to review:</b></p>${T.miss.length ? `<ul>${T.miss.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p style="margin:0">None yet.</p>'}
+    <p class="src">Results are saved on this device and appear in Student Records.</p>`;
+}
+const DRAWERS = [
+  ['📋', 'DSKP & Learning Objective', '4.2.1 · 3.2.2', () => `<h4>📋 DSKP & Learning Objective</h4><div class="lcards"><article class="lcard"><header><i>✏️</i>Writing · for & since<small>Knowledge Hall<br>Pupil’s Book p. 50</small></header><dl>
+    <dt>Content Standard</dt><dd><b>Main:</b> 4.2 Communicate basic information intelligibly for a range of purposes in print and digital media<br><b>Complementary:</b> 3.2 Understand a variety of linear and non-linear print and digital texts by using appropriate reading strategies</dd>
+    <dt>Learning Standard</dt><dd><b>Main:</b> 4.2.1 Give detailed information about themselves and others<br><b>Complementary:</b> 3.2.2 Understand specific information and details of simple longer texts</dd>
+    <dt>Language focus</dt><dd>Present perfect with <i>for</i> (length of time) and <i>since</i> (starting point)</dd>
+    <dt>Objective</dt><dd>By the end of the lesson, pupils will be able to complete at least 4 out of 5 sentences that give detailed information about people’s jobs, using <i>for</i> and <i>since</i> correctly.</dd>
+    <dt>Success criteria</dt><dd>“I can write about people’s jobs with for and since.”</dd></dl></article></div>`],
+  ['📚', 'Learning Materials & Approach', 'Model → guided → independent', () => `<h4>📚 Learning Materials & Approach</h4><div class="rsec">
+    <div class="rbox"><h5>📚 Materials</h5><ul><li>Museum setting with illustrated job portraits</li><li>Interactive timeline (Time Machine)</li><li>Time-expression cards and two sorting tubes</li><li>Museum plaques (short reading texts)</li><li>Word tiles and a writing frame</li><li>Music, sound effects and character dialogue</li></ul></div>
+    <div class="rbox"><h5>🧭 Approach</h5><ul><li>Concept first: a visual timeline (since = point, for = length)</li><li>Practise → guided writing → independent writing</li><li>Error correction: pupils fix the plaques</li><li>Instant feedback with a reason after every answer</li><li>Character-guided, game-based learning</li></ul></div></div>`],
+  ['🎮', 'Activities & Assessment', '6 rooms', () => `<h4>🎮 Activities & Assessment</h4><div class="rsec">
+    <div class="rbox"><h5>🎮 Activities</h5><ul><li>1 Time Machine: drag the pin, stretch the bar</li><li>2 Sorting Machine: 8 time cards into FOR / SINCE</li><li>3 Fix the Plaques: find and fix 4 mistakes + 2 detail questions</li><li>4 Sentence Builder: 2 sentences about a firefighter</li><li>5 My Museum Card: pupils write their own sentence</li><li>6 Final Exhibit Exam: 5 timed gap-fill questions</li></ul></div>
+    <div class="rbox"><h5>✅ Assessment</h5><ul><li>Final Exam: target 4 out of 5</li><li>First-try accuracy in every room (22 items)</li><li>Writing check: pupils’ own sentence (for/since logic checked)</li><li>Stars: ⭐ 40%+, ⭐⭐ 65%+, ⭐⭐⭐ 85%+</li><li>“Mistakes to review” list for each pupil</li></ul></div></div>`],
+  ['📊', 'Evaluation Dashboard', 'Results on this device', dashHTML]
+];
+function buildCabinet() {
+  const cab = $('#cabinet');
+  cab.innerHTML = DRAWERS.map((d, i) => `<div class="drawer" data-i="${i}"><button type="button" class="dfront" aria-expanded="false"><span class="lab"><i>${d[0]}</i>${esc(d[1])}<small>${esc(d[2])}</small></span><span class="hd" aria-hidden="true"></span></button><div class="dbody"></div></div>`).join('');
+  cab.addEventListener('click', e => {
+    const f = e.target.closest('.dfront'); if (!f) return;
+    const dr = f.parentNode, open = !dr.classList.contains('open');
+    $$('.drawer').forEach(x => { x.classList.remove('open'); x.querySelector('.dfront').setAttribute('aria-expanded', 'false'); });
+    Sound.sfx(open ? 'whoosh' : 'blip');
+    if (open) { dr.querySelector('.dbody').innerHTML = DRAWERS[+dr.dataset.i][3](); dr.classList.add('open'); f.setAttribute('aria-expanded', 'true'); setTimeout(() => dr.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), 60); }
+  });
+}
+buildCabinet();
+
+/* =========================================================
+   G. MODES, NAV, START (no start button: the doors open by themselves)
+   ========================================================= */
+const msg = t => { const m = $('#msg'); m.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => m.textContent = '', 4000); };
+let started = false;
+function setMode(m) {
+  $('#mPupil').setAttribute('aria-pressed', String(m === 'pupil')); $('#mTeacher').setAttribute('aria-pressed', String(m === 'teacher'));
+  $('#pupil').hidden = m !== 'pupil'; $('#teacher').hidden = m !== 'teacher';
+  if (m === 'pupil') layout();
+  scrollTo({ top: 0, behavior: 'auto' });
+}
+$('#mPupil').addEventListener('click', () => { Sound.sfx('blip'); setMode('pupil'); });
+$('#mTeacher').addEventListener('click', () => { Sound.sfx('blip'); Sound.music('museum'); setMode('teacher'); });
+$('#btnPreview').addEventListener('click', () => { Sound.sfx('blip'); setMode('pupil'); });
+const PLACES = [['intro', '🏰 Main Gate'], ['admissions', '🎓 Admissions'], ['academic', '📜 Academic Office'], ['campus', '🗺️ Campus'], ['town', '🏘️ Rasikh Town'], ['knowledge', '🏛️ Knowledge Hall'], ['screening', '🎬 Screening Room'], ['interview', '🎤 Interview Chamber'], ['records', '📊 Student Records'], ['feedback', '💌 Suggestion Box'], ['archives', '📚 Archives']];
+['#places', '#places2'].forEach(sel => {
+  const box = $(sel);
+  box.innerHTML = PLACES.map(p => `<a href="#" data-id="${p[0]}"${p[0] === 'knowledge' ? ' class="cur" aria-current="page"' : ''}>${p[1]}</a>`).join('');
+  box.querySelectorAll('a').forEach(a => { if (a.dataset.id === 'knowledge') a.addEventListener('click', e => { e.preventDefault(); $('#mapSheet').hidden = true; }); else if (R) R.link(a, a.dataset.id, msg); else a.addEventListener('click', e => { e.preventDefault(); msg('Open this page from the website menu.'); }); });
+});
+if (R) { R.link($('#navPrev'), 'town', msg); R.link($('#navNext'), 'screening', msg); }
+$('#btnMap').addEventListener('click', () => { Sound.sfx('blip'); $('#mapSheet').hidden = false; });
+$('#mapClose').addEventListener('click', () => { $('#mapSheet').hidden = true; });
+$('#mapSheet').addEventListener('click', e => { if (e.target.id === 'mapSheet') $('#mapSheet').hidden = true; });
+// music starts on the first tap anywhere (browsers need one tap before sound)
+let firstTap = false;
+const onFirst = () => { if (firstTap) return; firstTap = true; Sound.ensure(); Sound.music('museum'); };
+addEventListener('pointerdown', onFirst, { capture: true }); addEventListener('keydown', onFirst, { capture: true });
+if (R) R.visit('knowledge');
+layout(); drawHud(-1);
+window.__kSound = () => Sound.state();
+window.__kState = () => saved;
+started = true;
+const next = saved.done.length >= CH.length ? 0 : CH.findIndex((_, i) => !saved.done.includes(i));
+if (saved.opened) $('#doors').remove();
+setTimeout(() => runFrom(Math.max(0, next)), 300);
+})();
+</script>
+</body>
+</html>

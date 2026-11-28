@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interview Chamber · Kolej Rasikh</title>
+<meta name="description" content="Meet the special guest, Raja Iskandar. Interview him, then sit in the Hot Seat: ask and answer How long…? questions with for and since, and talk about your dream job. Year 6 English, Unit 4.">
+<link rel="icon" href="assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Caveat:wght@600;700&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  KOLEJ RASIKH · INTERVIEW CHAMBER  (special guest: Raja Iskandar, Assistant Head Prefect)
+  Sub-topic 4.4 · Speaking · How long…? with for and since · dream jobs · Pupil's Book p. 51
+  Waiting room (silhouette + clues) → reveal → Interview Raja (build 4 questions + say them) →
+  Hot Seat (for/since answers + say them) → My Dream Job (I want to be… because…) → Future Record + dashboard.
+  Speaking uses the browser's speech recognition when it is allowed; otherwise pupils say it aloud and tick.
+  Plain HTML, CSS and JavaScript. Page links come from ../shared/rasikh.js.
+-->
+<style>
+
+:root{
+  --navy:#172B49;--navy2:#0b1628;--beige:#E9DFC9;--ivory:#F7F3E9;--gold:#B69A65;--gold-l:#D9C08A;--red:#c8372d;--green:#2c9a5a;
+  --serif:'Cinzel',Georgia,serif;--game:'Baloo 2',system-ui,sans-serif;--sans:Inter,system-ui,sans-serif;--hand:'Caveat',cursive;--impact:'Anton',Impact,sans-serif;
+  --sprW:clamp(200px,21vw,300px);--dlgH:150px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--navy2)}
+body{margin:0;min-height:100vh;background:var(--navy2);color:var(--ivory);font:16px/1.5 var(--sans);letter-spacing:normal;word-spacing:normal;overflow-x:hidden}
+button,a,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold-l);outline-offset:3px}
+img{user-select:none;-webkit-user-drag:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.top{position:relative;z-index:30;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;background:linear-gradient(180deg,#0f1f38,#0b1628);border-bottom:1px solid rgba(217,192,138,.35)}
+.top .logo{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.top h1{margin:0;font:800 17px/1 var(--serif);color:var(--gold-l);white-space:nowrap}
+.top h1 small{display:block;font:600 11px/1.3 var(--sans);color:rgba(247,243,233,.65);margin-top:3px}
+.top .sp{flex:1}
+.modes{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.35)}
+.modes button{padding:7px 12px 5px;border-radius:999px;font:800 13px/1 var(--game);color:rgba(247,243,233,.75);transition:background .25s,color .25s}
+.modes button[aria-pressed="true"]{background:linear-gradient(180deg,#e7cf98,var(--gold));color:var(--navy2);box-shadow:0 2px 0 #7d6537}
+.ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.35)}
+.ib:hover{background:rgba(255,255,255,.14)}
+@media (max-width:560px){.top h1{font-size:14px}.top h1 small{display:none}.modes button{padding:7px 9px 5px;font-size:12px}.modes .lb{display:none}.top{gap:7px;padding:0 8px}}
+
+/* ---------- start gate ---------- */
+#gate{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 35%,#24406a,#081120 72%);overflow:hidden}
+#gate .crest{width:min(150px,34vw);filter:drop-shadow(0 0 30px rgba(217,192,138,.45));animation:float 4s ease-in-out infinite}
+#gate h2{margin:0;font:800 clamp(28px,6vw,54px)/1.05 var(--serif);color:var(--gold-l);text-shadow:0 4px 22px rgba(0,0,0,.6)}
+#gate .sub{font:700 clamp(24px,4.6vw,36px)/1 var(--hand);color:var(--ivory)}
+#gate .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.big{display:inline-flex;align-items:center;gap:10px;padding:16px 30px 13px;border-radius:999px;font:800 20px/1 var(--game);background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00;box-shadow:0 6px 0 #b8781a,0 12px 30px rgba(242,181,75,.35);text-decoration:none;animation:pulse 1.8s ease-in-out infinite}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b8781a}
+.ghost{display:inline-flex;align-items:center;gap:8px;padding:13px 22px 11px;border-radius:999px;font:800 16px/1 var(--game);border:1px solid var(--gold-l);background:rgba(255,255,255,.06);color:var(--ivory);text-decoration:none}
+.ghost:hover{background:rgba(255,255,255,.12)}
+#gate .tip{font:600 13px/1.4 var(--sans);color:rgba(247,243,233,.7)}
+#gate .dust i,#stage .dust i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--gold-l);opacity:0;animation:rise linear infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes rise{10%{opacity:.7}90%{opacity:.5}100%{transform:translate(var(--dx,20px),-110vh);opacity:0}}
+
+/* ---------- pupil stage ---------- */
+#stage{position:relative;height:clamp(560px,calc(100vh - var(--rk-hb,0px) - 56px),980px);overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none;
+  background:
+   radial-gradient(ellipse 70% 55% at 50% 30%,rgba(217,192,138,.16),transparent 70%),
+   linear-gradient(180deg,#1c355b 0%,#132644 58%,#2b1d17 58.2%,#1d130e 100%)}
+#stage::before{content:"";position:absolute;inset:58% 0 0 0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 120px),linear-gradient(180deg,rgba(182,154,101,.35),transparent 4px);z-index:-1}
+#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55));pointer-events:none;z-index:6}
+.win{position:absolute;top:7%;width:15%;max-width:170px;aspect-ratio:.62;border:5px solid #5b4527;border-radius:999px 999px 6px 6px;background:linear-gradient(180deg,#f7c97a 0%,#d98a5b 45%,#3a3f6b 100%);box-shadow:0 0 60px rgba(247,201,122,.35),inset 0 0 0 3px rgba(217,192,138,.6);opacity:.55;z-index:-1}
+.win::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 47%,#5b4527 47% 53%,transparent 53%),linear-gradient(0deg,transparent 47%,#5b4527 47% 53%,transparent 53%)}
+.win.a{left:4%}.win.b{right:4%}
+.dust{position:absolute;inset:0;pointer-events:none;z-index:0}
+
+.hud{position:absolute;top:10px;left:0;right:0;z-index:8;display:flex;justify-content:center;gap:6px;padding:0 10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 12px 4px;border-radius:999px;font:800 12px/1 var(--game);background:rgba(11,22,40,.72);border:1px solid rgba(217,192,138,.35);color:rgba(247,243,233,.7);transition:all .3s}
+.pill b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.1);font-size:11px}
+.pill.done b{background:var(--green);color:#fff}
+.pill.on{color:var(--navy2);background:linear-gradient(180deg,#ffe3a1,var(--gold));border-color:transparent;box-shadow:0 0 18px rgba(255,227,161,.55)}
+.pill.on b{background:var(--navy);color:var(--gold-l)}
+@media (max-width:700px){.pill span{display:none}.pill{padding:5px 8px 4px}}
+
+#arena{position:absolute;top:54px;bottom:calc(var(--dlgH) + 14px);left:10px;right:10px;z-index:4;display:flex;align-items:center;justify-content:center}
+.wide #arena{left:calc(var(--sprW) + 24px);right:calc(var(--sprW) + 24px)}
+
+/* sprites (desktop) */
+.spr{position:absolute;bottom:calc(var(--dlgH) - 40px);width:var(--sprW);aspect-ratio:3/4;z-index:5;display:none;transition:filter .35s,opacity .35s,transform .35s}
+.wide .spr{display:block}
+.spr.L{left:14px}.spr.R{right:14px}
+.spr .fr{position:absolute;inset:0;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);background:var(--gold-l);padding:5px}
+.spr .fr img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);display:block}
+.spr.R .fr,.spr.R .fr img{clip-path:polygon(0 0,93% 0,100% 100%,7% 100%)}
+.spr.empty{opacity:0;transform:translateY(30px)}
+.spr.dim{filter:brightness(.42) saturate(.6);transform:scale(.94)}
+.spr .tag{position:absolute;left:50%;top:-14px;transform:translateX(-50%) skewX(-12deg);padding:5px 16px 3px;background:var(--navy2);border:2px solid var(--gold-l);font:800 15px/1 var(--serif);color:var(--gold-l);white-space:nowrap}
+.emote{position:absolute;top:-6px;right:4%;font-size:42px;line-height:1;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));z-index:2}
+
+/* dialogue */
+#dlg{position:absolute;left:10px;right:10px;bottom:10px;min-height:calc(var(--dlgH) - 20px);z-index:7;display:flex;gap:12px;align-items:stretch;padding:16px 18px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(23,43,73,.96),rgba(11,22,40,.97));border:2px solid var(--gold-l);box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 0 4px rgba(11,22,40,.9),inset 0 0 0 5px rgba(217,192,138,.3);cursor:pointer}
+.wide #dlg{left:calc(var(--sprW) * .55);right:calc(var(--sprW) * .55)}
+#dlg .face{flex:0 0 78px;height:100px;margin-top:-34px;border:3px solid var(--gold-l);border-radius:12px;overflow:hidden;background:var(--beige);box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .3s}
+#dlg .face img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.wide #dlg .face{display:none}
+#dlg .face.none{visibility:hidden;flex-basis:0;margin:0;border:0}
+#dlg .bodyx{flex:1;min-width:0}
+#dlg .nm{position:absolute;top:-16px;left:110px;padding:4px 16px 2px;transform:skewX(-12deg);background:linear-gradient(180deg,#ffe3a1,var(--gold));color:var(--navy2);font:800 15px/1.2 var(--serif);box-shadow:0 3px 0 #7d6537}
+.wide #dlg .nm{left:22px}
+#dlg .nm:empty{display:none}
+#dlg .tx{margin:4px 0 0;font:700 clamp(16px,2.1vw,21px)/1.38 var(--game);color:var(--ivory)}
+#dlg .tx.sys{color:var(--gold-l)}
+#dlg .nx{position:absolute;right:16px;bottom:8px;font-size:18px;color:var(--gold-l);animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+#skip{position:absolute;right:12px;top:52px;z-index:9;padding:6px 12px 4px;border-radius:999px;font:800 12px/1 var(--game);background:rgba(11,22,40,.7);border:1px solid rgba(217,192,138,.35);color:rgba(247,243,233,.8)}
+@media (max-width:560px){#dlg{padding:14px 12px 12px;gap:10px}#dlg .face{flex-basis:64px;height:84px;margin-top:-30px}#dlg .nm{left:88px;font-size:13px}}
+
+/* fx */
+#fx{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+.band{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:18px 20px;text-align:center;background:linear-gradient(90deg,transparent,rgba(11,22,40,.96) 15%,rgba(11,22,40,.96) 85%,transparent);border-top:2px solid var(--gold-l);border-bottom:2px solid var(--gold-l)}
+.band small{display:block;font:800 14px/1 var(--game);color:var(--gold-l)}
+.band b{display:block;margin-top:8px;font:800 clamp(24px,5vw,46px)/1.05 var(--serif);color:var(--ivory)}
+.dbt{position:absolute;left:-10%;right:-10%;height:30%;display:flex;align-items:center;justify-content:center;font:400 clamp(40px,10vw,110px)/1 var(--impact);color:#fff;white-space:nowrap}
+.dbt.a{top:22%;background:var(--red);transform:rotate(-7deg)}
+.dbt.b{top:50%;background:var(--navy2);color:var(--gold-l);transform:rotate(-7deg);border-top:4px solid var(--gold-l);border-bottom:4px solid var(--gold-l)}
+.slam{position:absolute;left:50%;top:45%;font:400 clamp(54px,13vw,150px)/1 var(--impact);color:var(--gold-l);-webkit-text-stroke:3px var(--red);text-shadow:0 0 30px rgba(200,55,45,.8),6px 6px 0 var(--navy2);white-space:nowrap;transform:translate(-50%,-50%) rotate(-8deg)}
+.crack{position:absolute;inset:0;width:100%;height:100%}
+.shard{position:absolute;width:30px;height:30px;background:rgba(247,243,233,.85);clip-path:polygon(50% 0,100% 80%,0 100%)}
+.confetti{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
+
+
+/* ===== centre stage: big cut-out characters (same look as the Screening Room) ===== */
+.spr{display:block!important;width:31%;height:min(82%,700px);aspect-ratio:auto;bottom:calc(var(--dlgH) - 90px)}
+.spr.L{left:4%}.spr.R{right:4%}
+.spr .fr{clip-path:none!important;background:none!important;padding:0!important}
+.spr .fr img{clip-path:none!important;object-fit:contain!important;object-position:50% 100%!important;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.spr .tag{display:none}
+.spr.dim{filter:brightness(.45) saturate(.7);transform:scale(.96)}
+#dlg .face{display:none!important}
+.wide #dlg{left:7%;right:7%}
+#dlg .nm{left:22px!important}
+#arena{z-index:6}
+.wide #arena{left:21%;right:21%}
+@media (max-width:899px){.spr{width:48%;height:46%;bottom:calc(var(--dlgH) - 40px)}.spr.L{left:-2%}.spr.R{right:-2%}
+  #stage:has(#arena > *) .spr:not(.empty){opacity:.18}}
+
+/* ---------- the waiting room (library) and the interview room ---------- */
+#stage{background:#120b07}
+#lib{position:absolute;inset:0;z-index:0;background-size:cover;background-position:50% 40%;filter:brightness(.75) saturate(.9);transition:opacity .8s}
+#lib::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 30%,rgba(10,6,4,.75) 100%)}
+#lib.lit{filter:brightness(.92) saturate(1)}
+/* Raja: the centre character (cut out, no frame) */
+.spr.C{left:0;right:0;margin:0 auto;width:min(46%,680px);height:min(80%,700px);bottom:calc(var(--dlgH) - 80px);z-index:4}
+.spr.C .fr img{object-position:50% 100%!important}
+.spr.C.sil .fr img{filter:drop-shadow(0 0 26px rgba(217,192,138,.35))!important;animation:silB 3s ease-in-out infinite}
+@keyframes silB{50%{opacity:.82}}
+.spr.L,.spr.R{z-index:5}
+@media (max-width:899px){.spr.C{width:80%;height:46%;bottom:calc(var(--dlgH) - 30px)}
+  .trio .spr.L,.trio .spr.R{width:40%;height:34%;bottom:calc(var(--dlgH) - 50px)}.trio .spr.L{left:-6%}.trio .spr.R{right:-6%}}
+.spr.peek{transform:translateX(-34%) rotate(-5deg) scale(.94)!important;transition:transform .35s}
+#dlg{background:linear-gradient(180deg,rgba(26,16,10,.95),rgba(12,8,5,.97));border-color:var(--gold-l)}
+#dlg .tx .gw{color:var(--gold-l)}
+.focus .spr:not(.empty){opacity:.12;transition:opacity .3s}
+@media (min-width:900px){.focus .spr:not(.empty){opacity:1}}
+.tools{position:absolute;right:12px;top:52px;z-index:9;display:flex;gap:6px}
+.tools button{padding:7px 11px 5px;border-radius:999px;font:800 12px/1 var(--game);background:rgba(11,22,40,.75);border:1px solid rgba(217,192,138,.45);color:var(--ivory)}
+#skip{top:auto;bottom:calc(var(--dlgH) + 18px);right:12px}
+.wide #arena{align-items:flex-start;padding-top:6px}
+/* during activities on big screens: Raja steps left, the card sits on the right */
+.wide.focus.trio:not(.clues) .spr.C{transform:translateX(-23%)!important}
+.wide.focus.trio:not(.clues) #arena{left:50%;right:2.5%;align-items:center;padding-top:0}
+.wide #arena > .clue{align-self:center}
+/* cards */
+.card2{position:relative;width:min(600px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:16px;background:var(--ivory);color:var(--navy2);box-shadow:0 0 0 4px var(--gold),0 0 0 8px #1a120a,0 18px 40px rgba(0,0,0,.55);text-align:center}
+.card2 h3{margin:0 0 8px;font:800 clamp(18px,2.6vw,24px)/1.15 var(--serif);color:var(--navy)}
+.hint2{min-height:20px;margin-top:8px;font:700 14px/1.3 var(--game);color:#8a6a2c}
+.qtext{font:800 clamp(18px,2.6vw,23px)/1.3 var(--game);margin:4px 0 10px}
+.qtext .blank{display:inline-block;min-width:120px;border-bottom:3px dashed var(--gold);color:#1f7a4c}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qbtn{min-height:52px;padding:0 18px;border-radius:12px;border:3px solid var(--navy);background:#fff;color:var(--navy2);font:800 clamp(16px,2.2vw,19px)/1.1 var(--game);box-shadow:0 4px 0 var(--navy)}
+.qbtn:hover{background:var(--gold-l)}.qbtn.ok{background:#bdf0c8}.qbtn.no{background:#ffd0c4;animation:shake .35s}
+.lbtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:9px 16px 7px;border-radius:999px;background:var(--navy);color:var(--gold-l);font:800 15px/1 var(--game)}
+.gob{min-height:48px;padding:0 22px;border-radius:12px;background:var(--gold-l);border:3px solid var(--navy);color:var(--navy2);font:800 17px/1 var(--game);box-shadow:0 4px 0 var(--navy)}
+/* clue cards */
+.clue{width:min(460px,100%);padding:16px 18px;border-radius:14px;background:linear-gradient(160deg,#f7f3e9,#e9dfc9);color:var(--navy2);box-shadow:0 0 0 3px var(--gold),0 16px 30px rgba(0,0,0,.5);transform:rotate(-1.5deg);text-align:center}
+.clue i{font-style:normal;font-size:44px;display:block}
+.clue b{font:400 22px/1 var(--impact);letter-spacing:2px;color:var(--navy)}
+.clue p{margin:8px 0 0;font:800 clamp(18px,2.6vw,22px)/1.3 var(--game)}
+.clue p em{font-style:normal;color:#b0741f;text-decoration:underline 3px}
+/* question builder */
+.slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:58px;padding:8px;border-radius:12px;background:#fff;border:3px dashed #d2c29b;margin-bottom:10px}
+.slots.ok{border:3px solid #4cc38a;background:#effcf3}.slots.no{animation:shake .35s;border-color:#e0614f}
+.tile{min-height:46px;padding:0 14px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy2);font:800 clamp(16px,2.2vw,19px)/1 var(--game);box-shadow:0 3px 0 var(--navy)}
+.slots .tile{background:var(--navy);color:var(--gold-l);box-shadow:none}
+.tile[hidden]{display:none}
+/* speaking */
+.model{margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:#fff;border:2px solid #e3d6b8;font:800 clamp(18px,2.6vw,22px)/1.35 var(--game)}
+.model .kw,.heard .kw{color:#b0741f;text-decoration:underline 3px;text-underline-offset:3px}
+.micb{position:relative;width:clamp(88px,13vw,112px);aspect-ratio:1;border-radius:50%;font-size:clamp(38px,6vw,48px);background:radial-gradient(circle at 35% 30%,#fff7d6,#f2b54b 60%,#b8781a);box-shadow:0 6px 0 #7d4c0c,0 0 24px rgba(242,181,75,.5);margin:6px auto 2px;display:block}
+.micb small{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font:800 12.5px/1 var(--game);color:var(--navy2)}
+.micb.rec{background:radial-gradient(circle at 35% 30%,#ffd6d6,#e0614f 60%,#8c1f12);animation:pulse .9s infinite}
+.micb.self{border-radius:14px;width:auto;aspect-ratio:auto;padding:12px 22px;font:800 18px/1 var(--game);color:#3b1d00}
+.heard{min-height:30px;margin-top:28px;font:700 clamp(15px,2vw,17px)/1.4 var(--game);color:#4a3b20}
+.heard.ok{color:#1f7a4c}.heard q{quotes:"“" "”"}
+/* chips */
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+.chip{min-height:64px;padding:6px 8px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy2);font:800 15px/1.15 var(--game);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.chip i{font-style:normal;font-size:26px}
+.chip:hover,.chip[aria-pressed="true"]{background:var(--gold-l)}
+.chips.r{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.chips.r .chip{min-height:52px;flex-direction:row;gap:8px;text-align:left;justify-content:flex-start;padding:6px 12px}
+/* word pop */
+.wpop{position:absolute;right:max(12px,4%);top:96px;z-index:12;width:min(260px,70%);padding:12px 14px;border-radius:14px;background:var(--ivory);color:var(--navy2);box-shadow:0 0 0 3px var(--gold),0 12px 26px rgba(0,0,0,.5);font:700 15px/1.35 var(--game)}
+.wpop b{display:block;font:400 26px/1 var(--impact);color:var(--navy);letter-spacing:1px}
+/* future record */
+.res{width:min(680px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:16px;background:rgba(14,9,5,.95);box-shadow:0 0 0 3px var(--gold);text-align:center}
+.res h3{margin:0;font:800 clamp(22px,4vw,32px)/1.1 var(--serif);color:var(--gold-l)}
+.frec{position:relative;width:min(460px,100%);padding:16px 18px 14px;border-radius:12px;background:linear-gradient(160deg,#fbf7ec,#ece1c6);color:var(--navy2);text-align:left;box-shadow:0 0 0 3px var(--gold),0 14px 30px rgba(0,0,0,.45)}
+.frec .fh{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--sans);letter-spacing:2px;color:#8a7444;border-bottom:2px solid var(--gold);padding-bottom:8px;margin-bottom:8px}
+.frec .fh img{width:30px;height:30px}
+.frec .fn{font:400 clamp(24px,4vw,32px)/1.1 var(--impact);color:var(--navy);letter-spacing:1px}
+.frec dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:700 15px/1.35 var(--game)}
+.frec dt{color:#8a7444;font:800 12px/1.8 var(--sans);letter-spacing:1px;text-transform:uppercase}
+.frec dd{margin:0}
+.frec .stamp{position:absolute;right:14px;top:44px;padding:6px 12px 4px;border:4px solid #c0392b;border-radius:8px;color:#c0392b;font:400 26px/1 var(--impact);letter-spacing:2px;transform:rotate(-12deg);opacity:.9}
+.frec .bdg{display:inline-block;margin-top:10px;padding:6px 12px 4px;border-radius:999px;background:var(--navy);color:var(--gold-l);font:800 13px/1 var(--game)}
+.stars{font-size:clamp(30px,6vw,42px);letter-spacing:4px}
+.stars span{display:inline-block;filter:grayscale(1) brightness(.4)}.stars span.on{filter:none}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.kpi{min-width:96px;padding:9px 10px 7px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.4)}
+.kpi b{display:block;font:800 22px/1 var(--game);color:var(--ivory)}
+.kpi small{font:700 11.5px/1.2 var(--sans);color:var(--gold-l)}
+.mist{width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.mist h4{margin:0 0 6px;font:800 15px/1.2 var(--game);color:var(--gold-l)}
+.mist li{font:600 14px/1.45 var(--sans);color:var(--ivory)}
+.mist li b{color:#7ff0b0}
+.res .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* pass (name) */
+.pass{display:flex;width:min(460px,100%);border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#f7f3e9,#e9dfc9);color:var(--navy2);box-shadow:0 0 0 3px var(--gold),0 14px 30px rgba(0,0,0,.5)}
+.pass .stub{width:70px;display:grid;place-items:center;background:var(--navy);color:var(--gold-l);font:400 18px/1 var(--impact);writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:2px}
+.pass .body{flex:1;padding:14px;text-align:left}
+.pass b{display:block;font:400 22px/1 var(--impact);letter-spacing:1px}
+.pass input{width:100%;min-height:48px;margin-top:8px;padding:0 12px;border-radius:10px;border:3px solid var(--navy);font:700 19px/1 var(--game);color:var(--navy2);background:#fff}
+.okb{margin-top:8px;min-height:46px;padding:0 20px;border-radius:10px;background:var(--navy);color:var(--gold-l);font:800 17px/1 var(--game)}
+#hist{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,6,.85)}
+#hist .in{width:min(560px,100%);max-height:80%;overflow:auto;padding:18px;border-radius:16px;background:#1a120a;border:2px solid var(--gold-l);color:var(--ivory)}
+#hist h3{margin:0 0 10px;font:800 20px/1.2 var(--serif);color:var(--gold-l)}
+#hist p{margin:0 0 8px;font:600 15px/1.4 var(--game)}
+#hist p b{color:var(--gold-l)}
+/* ---------- teacher mode ---------- */
+#teacher{max-width:1060px;margin:0 auto;padding:26px 16px 10px}
+.thead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.thead h2{margin:0;font:800 clamp(24px,4vw,36px)/1.1 var(--serif);color:var(--gold-l)}
+.thead p{margin:4px 0 0;color:rgba(247,243,233,.75);font-size:15px}
+.cabinet{padding:16px;border-radius:16px;background:linear-gradient(180deg,#2a3f5f,#1b2c46);border:2px solid #0b1628;box-shadow:inset 0 0 0 3px rgba(217,192,138,.25),0 20px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
+.drawer{border-radius:10px;background:linear-gradient(180deg,#3b5479,#2b4163);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 5px 0 #13223a;overflow:hidden;transition:transform .35s}
+.drawer.open{transform:translateY(-2px) scale(1.01)}
+.dfront{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left}
+.dfront .lab{flex:1;display:flex;align-items:center;gap:12px;padding:8px 14px 6px;border-radius:6px;background:var(--ivory);color:var(--navy2);box-shadow:inset 0 0 0 2px var(--gold);font:800 clamp(15px,2.2vw,19px)/1.1 var(--game)}
+.dfront .lab i{font-style:normal;font-size:24px}
+.dfront .lab small{margin-left:auto;font:600 12px/1.2 var(--sans);color:var(--gold);text-align:right}
+.dfront .hd{width:64px;height:14px;border-radius:999px;background:linear-gradient(180deg,#f0d9a4,#8f7546);box-shadow:0 3px 0 #5c4a29}
+.dbody{display:none;margin:0 12px 14px;padding:20px;border-radius:4px 14px 14px 14px;background:var(--ivory);color:var(--navy2);box-shadow:inset 0 0 0 1px rgba(182,154,101,.6);font-size:15px;line-height:1.55}
+.drawer.open .dbody{display:block;animation:folder .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes folder{from{opacity:0;transform:translateY(-14px) scaleY(.92)}}
+.dbody h4{margin:0 0 10px;font:800 19px/1.2 var(--serif);color:var(--navy)}
+.dbody .src{margin-top:12px;font-size:12px;color:#6b5a3a}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tile{padding:12px 14px;border-radius:10px;background:#fff;border:1px solid #e3d6b8;border-left:5px solid var(--gold)}
+.tile small{display:block;font:700 11px/1.2 var(--sans);color:#8a7444;text-transform:uppercase}
+.tile b{display:block;margin-top:4px;font:800 16px/1.3 var(--game);color:var(--navy2)}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.lcard{border-radius:12px;overflow:hidden;border:1px solid #e3d6b8;background:#fff}
+.lcard header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:var(--ivory);font:800 16px/1.2 var(--game)}
+.lcard header i{font-style:normal;font-size:22px}
+.lcard header small{margin-left:auto;font:600 12px/1.2 var(--sans);color:var(--gold-l);text-align:right}
+.lcard dl{margin:0;padding:10px 14px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.lcard dt{font:800 12px/1.4 var(--sans);color:#8a7444}
+.lcard dd{margin:0}
+.lcard dd b{color:var(--navy)}
+.strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.strat{padding:14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.strat h5{margin:0 0 4px;display:flex;align-items:center;gap:8px;font:800 16px/1.2 var(--game);color:var(--navy)}
+.strat h5 i{font-style:normal;font-size:22px}
+.strat p{margin:0 0 8px;font-size:14px}
+.where{display:flex;flex-wrap:wrap;gap:6px}
+.where span{padding:3px 9px 2px;border-radius:999px;background:var(--beige);font:700 12px/1.3 var(--sans);color:var(--navy)}
+.addie{display:grid;gap:10px}
+.ad{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start;padding:12px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.ad .L{width:62px;height:62px;border-radius:14px;display:grid;place-items:center;background:var(--navy);color:var(--gold-l);font:800 30px/1 var(--serif)}
+.ad h5{margin:0 0 4px;font:800 17px/1.2 var(--game);color:var(--navy)}
+.ad ul{margin:0;padding-left:18px;font-size:14px}
+.casper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media (max-width:760px){.casper{grid-template-columns:1fr}}
+.letters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.letters button{width:52px;height:52px;border-radius:12px;background:var(--navy);color:var(--gold-l);font:800 26px/1 var(--serif);box-shadow:0 4px 0 #0b1628;transition:transform .2s}
+.letters button[aria-pressed="true"]{background:linear-gradient(180deg,#ffe3a1,var(--gold));color:var(--navy2);transform:translateY(-3px)}
+.cdef{min-height:120px;padding:14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.cdef h5{margin:0 0 6px;font:800 18px/1.2 var(--game);color:var(--navy)}
+.cdef p{margin:0;font-size:14px}
+.xbtn{margin-top:10px;font-size:13px;color:#8a7444}
+.mini{position:relative;aspect-ratio:16/11;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#1c355b,#132644 60%,#2b1d17 60.3%,#1d130e);border:3px solid var(--navy);color:var(--ivory)}
+.mini>*{position:absolute}
+.mini .mtop{left:0;right:0;top:0;height:11%;display:flex;align-items:center;gap:6px;padding:0 3%;background:#0b1628;border-bottom:1px solid var(--gold);font:800 clamp(8px,1.2vw,12px)/1 var(--serif);color:var(--gold-l)}
+.mini .mtop img{height:70%}
+.mini .mtop .m2{margin-left:auto;padding:2px 6px;border-radius:999px;background:var(--gold);color:var(--navy2);font:800 9px/1.2 var(--game)}
+.mini .mpills{top:14%;left:28%;right:28%;height:7%;display:flex;gap:4%}
+.mini .mpills i{flex:1;border-radius:999px;background:rgba(255,255,255,.15)}
+.mini .mpills i:nth-child(2){background:var(--gold)}
+.mini .mbook{top:25%;left:32%;width:46%;height:38%;display:flex;border-radius:4px;overflow:hidden;box-shadow:0 6px 12px rgba(0,0,0,.4)}
+.mini .mbook div{flex:1;background:#f7f1e3;color:var(--navy);display:grid;place-items:center;font:800 clamp(7px,1.1vw,11px)/1.1 var(--serif);text-align:center}
+.mini .mbook div+div{border-left:1px solid #d9caa5}
+.mini .mspr{left:3%;bottom:20%;width:24%;aspect-ratio:3/4;border:2px solid var(--gold-l);overflow:hidden;background:var(--beige)}
+.mini .mspr img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.mini .mdlg{left:14%;right:14%;bottom:3%;height:22%;border-radius:8px;border:2px solid var(--gold-l);background:rgba(11,22,40,.95);padding:3% 3%;font:700 clamp(8px,1.2vw,12px)/1.3 var(--game)}
+.mini .mname{left:16%;bottom:23%;padding:1px 8px;background:var(--gold);color:var(--navy2);font:800 clamp(7px,1vw,10px)/1.3 var(--serif);transform:skewX(-12deg)}
+.mini .mnext{right:16%;bottom:6%;padding:3px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00;font:800 clamp(7px,1vw,10px)/1.2 var(--game)}
+.mini .hl{outline:3px solid #ff4d6d;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,77,109,.25),0 0 24px rgba(255,77,109,.6);z-index:3;animation:xr 1s ease-in-out infinite}
+@keyframes xr{50%{outline-color:#ffd166}}
+.mini .xlab{z-index:4;padding:2px 7px;border-radius:6px;background:#ff4d6d;color:#fff;font:800 10px/1.3 var(--game);white-space:nowrap;pointer-events:none;transform:translateY(-100%)}
+.mini.xray{background:#0a1a2e;filter:none}
+.mini.xray::after{content:"X-RAY";position:absolute;right:6px;bottom:4px;font:400 10px/1 var(--impact);color:#ff4d6d;opacity:.8}
+
+/* ---------- footer nav ---------- */
+.foot{max-width:1060px;margin:0 auto;padding:22px 16px 34px}
+.bnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid rgba(217,192,138,.3)}
+.navb{display:inline-flex;align-items:center;gap:8px;padding:14px 20px 11px;border-radius:999px;border:1px solid var(--gold-l);background:rgba(255,255,255,.05);font:800 16px/1 var(--game);text-decoration:none;color:var(--ivory)}
+.navb.next{background:linear-gradient(180deg,#ffd27a,#f2a93b);color:#3b1d00;border-color:transparent;box-shadow:0 5px 0 #b86f12}
+.navb:hover{transform:translateY(-2px)}
+.places{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.places a{display:inline-flex;align-items:center;gap:6px;padding:8px 13px 6px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(217,192,138,.3);font:700 13px/1 var(--game);text-decoration:none;color:var(--ivory)}
+.places a.cur{background:var(--gold);color:var(--navy2)}
+.msg{width:100%;text-align:center;font:700 14px/1.3 var(--game);color:var(--gold-l);min-height:18px}
+#mapSheet{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,10,18,.8)}
+#mapSheet .in{width:min(560px,100%);padding:22px;border-radius:18px;background:var(--navy);border:2px solid var(--gold-l);text-align:center}
+#mapSheet h3{margin:0 0 4px;font:800 22px/1.2 var(--serif);color:var(--gold-l)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+.dashk{display:flex;gap:10px;flex-wrap:wrap}
+.dashk .kpi{min-width:120px;padding:10px 12px 8px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.dashk .kpi b{display:block;font:800 22px/1 var(--game);color:var(--navy)}
+.dashk .kpi small{font:700 12px/1.25 var(--sans);color:#8a7444}
+.rsec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:6px}
+.rbox{padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8;border-top:5px solid var(--gold)}
+.rbox h5{margin:0 0 6px;font:800 16px/1.2 var(--game);color:var(--navy)}
+.rbox ul{margin:0;padding-left:18px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img class="logo" data-src="logo" alt="">
+  <h1>INTERVIEW CHAMBER<small>Sub-topic 4.4 · Speaking · How long…?</small></h1>
+  <div class="sp"></div>
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" id="mPupil" aria-pressed="true">🧒 <span class="lb">Pupil</span></button>
+    <button type="button" id="mTeacher" aria-pressed="false">👩‍🏫 <span class="lb">Teacher</span></button>
+  </div>
+  <button class="ib" id="btnMap" type="button" aria-label="Go to another page">🗺️</button>
+  <button class="ib" id="btnMute" type="button" aria-label="Sound on or off" aria-pressed="false">🔊</button>
+</header>
+
+<main>
+<section id="pupil" aria-label="Pupil Mode: the Interview Chamber">
+  <div id="stage">
+    <div id="lib" aria-hidden="true"></div>
+    <div class="dust" aria-hidden="true"></div>
+    <nav class="hud" id="hud" aria-label="Parts of the interview"></nav>
+    <div class="tools"><button type="button" id="btnHist" title="History">📜 History</button></div>
+    <button id="skip" type="button">⏩ Skip talk</button>
+    <div id="arena"></div>
+    <div class="spr C empty" id="sprC"><div class="fr"><img alt="Raja Iskandar"></div><div class="emote"></div></div>
+    <div class="spr L empty" id="sprL"><div class="fr"><img alt=""></div><div class="tag"></div><div class="emote"></div></div>
+    <div class="spr R empty" id="sprR"><div class="fr"><img alt=""></div><div class="tag"></div><div class="emote"></div></div>
+    <div id="dlg" role="button" tabindex="0" aria-label="Next line">
+      <div class="face none"><img alt=""></div>
+      <div class="nm"></div>
+      <div class="bodyx"><p class="tx" aria-live="polite"></p></div>
+      <div class="nx" aria-hidden="true">▼</div>
+    </div>
+    <div id="fx" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="teacher" hidden aria-label="Teacher Mode">
+  <div class="thead">
+    <div style="flex:1;min-width:240px">
+      <h2>👩‍🏫 Sub-topic 4.4: Interview Chamber</h2>
+      <p>Speaking · How long…? with <i>for</i> and <i>since</i> · dream jobs · Pupil’s Book p. 51</p>
+    </div>
+    <button class="ghost" id="btnPreview" type="button">🧒 Try Pupil Mode</button>
+  </div>
+  <div class="cabinet" id="cabinet"></div>
+</section>
+
+<div class="foot">
+  <nav class="bnav" aria-label="Pages">
+    <a class="navb" id="navPrev" href="#">◀ Screening Room</a>
+    <a class="navb next" id="navNext" href="#">Student Records ▶</a>
+    <div class="msg" id="msg" role="status"></div>
+  </nav>
+  <div class="places" id="places"></div>
+</div>
+</main>
+
+<div id="mapSheet" hidden role="dialog" aria-modal="true" aria-labelledby="mapT">
+  <div class="in">
+    <h3 id="mapT">🗺️ Where to?</h3>
+    <div class="places" id="places2"></div>
+    <p style="margin:16px 0 0"><button class="ghost" id="mapClose" type="button">✕ Close</button></p>
+  </div>
+</div>
+<div id="hist" hidden role="dialog" aria-modal="true" aria-labelledby="hT"><div class="in"><h3 id="hT">📜 History</h3><div id="hBody"></div><p style="margin-top:12px"><button class="ghost" id="hClose" type="button">✕ Close</button></p></div></div>
+
+<audio id="mOffice" preload="auto" loop></audio><audio id="mDebate" preload="auto" loop></audio><audio id="mCalm" preload="auto" loop></audio>
+
+<script src="../shared/rasikh.js"></script>
+<script>
+(function () {
+'use strict';
+/* =========================================================
+   A. SETTINGS
+   ========================================================= */
+const CONFIG = {
+  assets: {
+    logo: 'assets/logo.webp', office: 'assets/office.mp3', tense: 'assets/tense.mp3', calm: 'assets/calm.mp3',
+    library: 'assets/library.webp', sil: 'assets/raja-sil.webp',
+    'raja-serious': 'assets/raja-serious.webp', 'raja-smirk': 'assets/raja-smirk.webp', 'raja-clap': 'assets/raja-clap.webp', 'raja-talk': 'assets/raja-talk.webp',
+    'arjuna-neutral': 'assets/arjuna-neutral.webp', 'arjuna-explain': 'assets/arjuna-explain.webp', 'arjuna-thinking': 'assets/arjuna-thinking.webp', 'arjuna-happy': 'assets/arjuna-happy.webp',
+    'naim-neutral': 'assets/naim-neutral.webp', 'naim-explain': 'assets/naim-explain.webp', 'naim-annoyed': 'assets/naim-annoyed.webp', 'naim-confident': 'assets/naim-confident.webp', 'naim-cheeky': 'assets/naim-cheeky.webp', 'naim-arguing': 'assets/naim-arguing.webp',
+    'uwais-neutral': 'assets/uwais-neutral.webp', 'uwais-shock': 'assets/uwais-shock.webp', 'uwais-embarrassed': 'assets/uwais-embarrassed.webp', 'uwais-happy': 'assets/uwais-happy.webp', 'uwais-excited': 'assets/uwais-excited.webp', 'uwais-crying': 'assets/uwais-crying.webp',
+    'v-r-01': 'assets/voice/r-01.mp3',
+    'v-r-02': 'assets/voice/r-02.mp3',
+    'v-r-03': 'assets/voice/r-03.mp3',
+    'v-r-04': 'assets/voice/r-04.mp3',
+    'v-r-05': 'assets/voice/r-05.mp3',
+    'v-r-06': 'assets/voice/r-06.mp3',
+    'v-r-07': 'assets/voice/r-07.mp3',
+    'v-r-08': 'assets/voice/r-08.mp3',
+    'v-r-09': 'assets/voice/r-09.mp3',
+    'v-r-10': 'assets/voice/r-10.mp3',
+    'v-r-11': 'assets/voice/r-11.mp3',
+    'v-r-12': 'assets/voice/r-12.mp3',
+    'v-r-13': 'assets/voice/r-13.mp3',
+    'v-r-14': 'assets/voice/r-14.mp3',
+    'v-r-15': 'assets/voice/r-15.mp3',
+    'v-r-16': 'assets/voice/r-16.mp3',
+    'v-r-17': 'assets/voice/r-17.mp3',
+    'v-r-18': 'assets/voice/r-18.mp3',
+    'v-r-19': 'assets/voice/r-19.mp3',
+  },
+  volume: .6
+};
+const CAST = {
+  arjuna: { name: 'ARJUNA', side: 'R', voice: [190, 'triangle', 2] },
+  naim:   { name: 'NAIM',   side: 'R', voice: [300, 'sawtooth', 2] },
+  uwais:  { name: 'UWAIS',  side: 'L', voice: [520, 'square', 3] },
+  raja:   { name: 'RAJA ISKANDAR', side: 'C', voice: [140, 'triangle', 2] }
+};
+const EMOTE = { shock: '‼️', happy: '✨', embarrassed: '💦', excited: '⭐', annoyed: '💢', thinking: '💭', cheeky: '😉', confident: '✦', arguing: '❗', crying: '💧', explain: '', neutral: '' };
+const CHAPTERS = [['Waiting Room', '🚪'], ['Interview Raja', '🗂️'], ['Hot Seat', '🔥'], ['My Dream Job', '🌟'], ['Future Record', '📋']];
+/* Raja's voice lines: file → [emotion, words] */
+const RL = {
+  'r-01': ['serious', '…Interesting. Sit down.'],
+  'r-02': ['talk', 'I am Raja Iskandar, Assistant Head Prefect. It’s nice to meet you. Today, you interview me first.'],
+  'r-03': ['smirk', 'Go on. Ask me a question.'],
+  'r-04': ['talk', 'I have been a prefect [[for]] 2 years.'],
+  'r-05': ['smirk', '[[Since]] last week. …He hides every time he sees me.'],
+  'r-06': ['talk', 'I want to be a [[lawyer]].'],
+  'r-07': ['serious', 'Because I want to help people and protect what is fair. …I have wanted to be a lawyer [[since]] I was ten.'],
+  'r-08': ['serious', 'I heard that.'],
+  'r-09': ['smirk', 'Good question. Clear and polite.'],
+  'r-10': ['serious', 'Now… it’s my turn. Welcome to the hot seat.'],
+  'r-11': ['talk', 'How long have you been in your school?'],
+  'r-12': ['talk', 'How long have you known your best friend?'],
+  'r-13': ['smirk', 'What do you want to be when you grow up?'],
+  'r-14': ['serious', 'Why?'],
+  'r-15': ['smirk', 'Correct. Well said.'],
+  'r-16': ['serious', 'Careful. [[Since]] is for a point in time. [[For]] is for a length of time. Try again.'],
+  'r-17': ['clap', 'That’s a good dream. Work hard, and you will get there.'],
+  'r-18': ['clap', 'Interview complete. You are… approved.'],
+  'r-19': ['smirk', 'Uwais. Your interview is next.']
+};
+/* Interview Raja: tiles (in order), a wrong tile, the model sentence, key word groups, Raja's answer */
+const ASK = [
+  { tiles: ['How long', 'have you been', 'a prefect?'], wrong: 'has', model: 'How long have you been a prefect?', keys: [['how long'], ['have you been', 'you been', 'been'], ['prefect', 'perfect']], ans: 'r-04' },
+  { tiles: ['How long', 'have you known', 'Uwais?'], wrong: 'did', model: 'How long have you known Uwais?', keys: [['how long'], ['known', 'know', 'no'], ['uwais', 'wise', 'why is', 'oasis', 'was']], ans: 'r-05' },
+  { tiles: ['What', 'do you want', 'to be', 'when you grow up?'], wrong: 'are', model: 'What do you want to be when you grow up?', keys: [['what'], ['want to be', 'wanna be', 'want to become', 'want to b'], ['grow up', 'grow']], ans: 'r-06' },
+  { tiles: ['Why', 'do you want', 'to be', 'a lawyer?'], wrong: 'is', model: 'Why do you want to be a lawyer?', keys: [['why', 'what'], ['want to be', 'wanna be', 'want to'], ['lawyer', 'layer', 'loyal', 'lower', 'liar']], ans: 'r-07' }
+];
+/* Hot Seat: Raja's question, the sentence frame, answer choices, which ones are right */
+const SEAT = [
+  { q: 'r-11', frame: 'I have been in my school ___.', opts: ['since Year 1', 'for Year 1', 'for 6 years', 'since 6 years'], ok: [0, 2], start: 'I have been in my school' },
+  { q: 'r-12', frame: 'I have known my best friend ___.', opts: ['for Year 3', 'since Year 3', 'since 3 years', 'for 3 years'], ok: [1, 3], start: 'I have known my best friend' }
+];
+const JOBS = [['pilot', '👨‍✈️', 'a', ['pilot', 'pilots']], ['police officer', '👮', 'a', ['police', 'officer']], ['gardener', '🌱', 'a', ['garden']], ['vet', '🐶', 'a', ['vet', 'vets', 'bet']], ['doctor', '🩺', 'a', ['doctor']],
+  ['chef', '👨‍🍳', 'a', ['chef', 'chief', 'shef']], ['firefighter', '🚒', 'a', ['fire']], ['farmer', '🚜', 'a', ['farm']], ['lawyer', '⚖️', 'a', ['lawyer', 'layer', 'loyal', 'lower']]];
+const REASONS = [['I like helping people', '🤝'], ['I love animals', '🐾'], ['I want to travel the world', '✈️'], ['I love cooking', '🍳'], ['I want to keep people safe', '🛡️'], ['I love plants and nature', '🌿'], ['I want to protect what is fair', '⚖️']];
+
+/* =========================================================
+   B. HELPERS
+   ========================================================= */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const R = window.Rasikh || null;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const A = k => CONFIG.assets[k];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const anim = (el, k, o = {}) => (el && el.animate) ? el.animate(k, Object.assign({ fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)' }, o, RM ? { duration: 80, delay: 0 } : {})) : null;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const KEY = 'kolejRasikh.interview';
+const saved = store.get(KEY) || { done: [] };
+let TOK = 0;                                   // changes when a new chapter starts, so old chains stop
+const wait = ms => { const t = TOK; return new Promise(r => setTimeout(() => { if (t === TOK) r(); }, RM ? Math.min(ms, 80) : ms)); };
+const pupilName = () => saved.name || '';
+$$('[data-src]').forEach(el => { el.src = A(el.dataset.src); });
+Object.keys(CONFIG.assets).forEach(k => { if (/-/.test(k)) { const i = new Image(); i.src = A(k); } }); // preload sprites
+
+function dust(box, n) { for (let i = 0; i < n; i++) { const d = document.createElement('i'); d.style.left = Math.random() * 100 + '%'; d.style.animationDuration = 9 + Math.random() * 10 + 's'; d.style.animationDelay = -Math.random() * 15 + 's'; d.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); d.style.width = d.style.height = 2 + Math.random() * 3 + 'px'; box.appendChild(d); } }
+dust($('#stage .dust'), 18);
+
+/* =========================================================
+   C. SOUND — music loop + synthesised effects
+   ========================================================= */
+const TRACKS = { office: $('#mOffice'), tense: $('#mDebate'), calm: $('#mCalm') };
+Object.keys(TRACKS).forEach(k => { TRACKS[k].src = A(k); });
+const LV = (() => { try { const v = JSON.parse(localStorage.getItem('kolejRasikh.vol') || '{}'); return { m: typeof v.m === 'number' ? v.m : 1, v: typeof v.v === 'number' ? v.v : 1 }; } catch (e) { return { m: 1, v: 1 }; } })();
+const Sound = (() => {
+  let ctx = null, master, fx, mbus, muted = false, want = null, cur = null;
+  const T = {};                                   // per track: bytes, buf, gain, src, mode
+  Object.keys(TRACKS).forEach(k => { T[k] = { buf: null, gain: null, src: null, mode: 'none', bytes: null }; try { T[k].bytes = fetch(A(k)).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } catch (e) { T[k].bytes = Promise.resolve(null); } });
+  const FADE = 1.4, VOL = .85; let duckF = 1;
+  function ensure() { if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; } try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = CONFIG.volume; master.connect(ctx.destination); fx = ctx.createGain(); fx.gain.value = .7 * LV.v; fx.connect(master); mbus = ctx.createGain(); mbus.gain.value = LV.m; mbus.connect(master); Object.keys(T).forEach(k => { T[k].gain = ctx.createGain(); T[k].gain.gain.value = 0; T[k].gain.connect(mbus); }); } catch (e) { ctx = null; } }
+  async function decode(k) { const t = T[k]; if (t.buf || !ctx) return t.buf; const ab = await t.bytes; if (!ab) return null; t.buf = await new Promise(res => { try { const p = ctx.decodeAudioData(ab.slice(0), res, () => res(null)); if (p && p.catch) p.catch(() => res(null)); } catch (e) { res(null); } }); const b = t.buf; if (b) { const d = b.getChannelData(0), n = d.length; let a = 0, z = n - 1; while (a < n && Math.abs(d[a]) < .0008) a++; while (z > a && Math.abs(d[z]) < .0008) z--; b._ls = a / b.sampleRate; b._le = (z + 1) / b.sampleRate; } return b; }
+  /* element fallback: fade an <audio> volume with a timer */
+  function elFade(el, to, sec, then) { clearInterval(el._f); const from = el.volume, st = performance.now(); el._f = setInterval(() => { const p = Math.min(1, (performance.now() - st) / (sec * 1000)); el.volume = Math.max(0, Math.min(1, from + (to - from) * p)); if (p >= 1) { clearInterval(el._f); if (then) then(); } }, 50); }
+  function fadeOut(k) {
+    const t = T[k];
+    if (t.mode === 'buffer' && t.src) { const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + FADE); const s = t.src; t.src = null; t.mode = 'none'; setTimeout(() => { try { s.stop(); } catch (e) {} }, FADE * 1000 + 100); }
+    else if (t.mode === 'el') { const el = TRACKS[k]; t.mode = 'none'; elFade(el, 0, FADE, () => el.pause()); }
+  }
+  async function music(k) {
+    ensure(); want = k; if (cur === k) return; const old = cur; cur = k;
+    if (old) fadeOut(old);
+    const t = T[k];
+    const b = await Promise.race([decode(k), new Promise(r => setTimeout(() => r(null), 3000))]);
+    if (want !== k || t.mode !== 'none') return;
+    if (b && ctx) {
+      const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = b._ls; s.loopEnd = b._le; s.connect(t.gain); s.start(0, b._ls);
+      t.src = s; t.mode = 'buffer'; const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(0, now); g.linearRampToValueAtTime(VOL * duckF, now + FADE);
+    } else {
+      const el = TRACKS[k]; t.mode = 'el'; el.currentTime = 0; el.volume = 0; el.muted = muted; try { await el.play(); } catch (e) {} elFade(el, CONFIG.volume * VOL * duckF * LV.m, FADE);
+    }
+  }
+  function tone(f, t0, d, v, type = 'sine', g2) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (g2) o.frequency.exponentialRampToValueAtTime(g2, t0 + d); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g); g.connect(fx); o.start(t0); o.stop(t0 + d + .05); }
+  function noise(t0, d, v, f, type = 'bandpass', q = 1) { const n = Math.max(1, ctx.sampleRate * d | 0), b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.connect(fl); fl.connect(g); g.connect(fx); s.start(t0); }
+  const last = {};
+  function sfx(k, p = 0) {
+    ensure(); if (!ctx || muted) return; const t = ctx.currentTime + .01, now = performance.now();
+    if (k !== 'tick' && now - (last[k] || 0) < 45) return; last[k] = now;
+    switch (k) {
+      case 'bell': for (let i = 0; i < 16; i++) { tone(1320, t + i * .06, .07, .05, 'square'); tone(1760, t + i * .06 + .03, .05, .03, 'triangle'); } break;
+      case 'thud': tone(95, t, .35, .6, 'sine', 40); noise(t, .2, .5, 300, 'lowpass'); break;
+      case 'flip': noise(t, .14, .45, 2600, 'bandpass', 2); tone(500, t, .1, .04, 'sine', 820); break;
+      case 'paper': noise(t, .3, .3, 3200, 'highpass'); break;
+      case 'tick': tone(260 + p * 900, t, .05, .05, 'triangle'); break;
+      case 'burst': noise(t, .6, .5, 2500, 'highpass'); [523, 784, 1047, 1568].forEach((f, i) => tone(f, t + i * .04, .5, .07, 'triangle')); break;
+      case 'pin': tone(1900, t, .05, .08, 'square'); noise(t, .06, .4, 4200); break;
+      case 'stamp': tone(80, t, .35, .6, 'sine', 40); noise(t, .12, .55, 700, 'lowpass'); break;
+      case 'reload': noise(t, .05, .6, 2500, 'bandpass', 3); noise(t + .13, .06, .6, 1700, 'bandpass', 3); tone(220, t + .13, .05, .12, 'square'); break;
+      case 'bang': noise(t, .3, .95, 1400, 'lowpass'); tone(150, t, .25, .45, 'sine', 45); break;
+      case 'crack': for (let i = 0; i < 7; i++) noise(t + i * .035, .1, .45, 4500 + i * 600, 'highpass'); tone(90, t, .4, .4, 'sine', 40); break;
+      case 'ricochet': tone(2400, t, .35, .06, 'sine', 700); break;
+      case 'whoosh': noise(t, .45, .5, 900); break;
+      case 'chime': [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + i * .08, .6, .06)); break;
+      case 'yay': [784, 988, 1175, 1568].forEach((f, i) => tone(f, t + i * .07, .32, .08, 'square')); noise(t, .5, .15, 6000, 'highpass'); break;
+      case 'fanfare': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .11, i === 6 ? .9 : .2, .09, 'square')); break;
+      case 'no': tone(300, t, .15, .08, 'square', 200); tone(220, t + .12, .2, .08, 'square', 150); break;
+      case 'blip': tone(980, t, .06, .05, 'triangle'); break;
+      case 'pop': tone(600, t, .08, .08, 'sine', 1200); break;
+    }
+  }
+  function voice(who) { ensure(); if (!ctx || muted) return; const v = CAST[who] && CAST[who].voice; if (!v) return; const t = ctx.currentTime + .01; for (let i = 0; i < v[2]; i++) tone(v[0] * (1 + (Math.random() * .3 - .1)), t + i * .075, .065, .045, v[1]); }
+  function toggleMute() { muted = !muted; ensure(); if (master) master.gain.setTargetAtTime(muted ? 0 : CONFIG.volume, ctx.currentTime, .02); Object.values(TRACKS).forEach(el => { el.muted = muted; }); return muted; }
+  function duck(f) { duckF = f; if (!ctx || !cur) return; const t = T[cur]; if (t.mode === 'buffer') { const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(VOL * f, now + .4); } else if (t.mode === 'el') elFade(TRACKS[cur], CONFIG.volume * VOL * f * LV.m, .4); }
+  function setVol() { if (ctx && mbus) { mbus.gain.setTargetAtTime(LV.m, ctx.currentTime, .05); fx.gain.setTargetAtTime(.7 * LV.v, ctx.currentTime, .05); } if (cur && T[cur].mode === 'el') { clearInterval(TRACKS[cur]._f); TRACKS[cur].volume = CONFIG.volume * VOL * duckF * LV.m; } }
+  function state() { return { cur, ctx: ctx && ctx.state, modes: Object.fromEntries(Object.keys(T).map(k => [k, T[k].mode])) }; }
+  return { ensure, music, state, duck, setVol, play: () => music(want || 'office'), sfx, voice, toggleMute, suspend() { if (ctx) ctx.suspend(); Object.values(TRACKS).forEach(el => { if (!el.paused) { el._wasOn = 1; el.pause(); } }); }, resume() { if (ctx) ctx.resume(); Object.values(TRACKS).forEach(el => { if (el._wasOn) { el._wasOn = 0; el.play().catch(() => {}); } }); } };
+})();
+document.addEventListener('visibilitychange', () => document.hidden ? Sound.suspend() : Sound.resume());
+(function volPanel() {
+  const b = $('#btnMute'); if (!b) return;
+  const css = document.createElement('style');
+  css.textContent = `#volP{position:fixed;z-index:9999;width:250px;padding:14px 16px 12px;border-radius:16px;background:#172B49;color:#F7F3E9;border:2px solid #B69A65;box-shadow:0 14px 40px rgba(0,0,0,.45);font:600 14px/1.3 system-ui,sans-serif}
+#volP[hidden]{display:none}#volP b{display:block;font-size:15px;margin-bottom:8px;color:#E9DFC9}
+#volP label{display:block;margin:8px 0 2px}#volP .rw{display:flex;align-items:center;gap:8px}#volP input{flex:1;accent-color:#B69A65;height:28px}
+#volP output{width:38px;text-align:right;font-variant-numeric:tabular-nums;color:#E9DFC9}
+#volP button{margin-top:10px;width:100%;padding:9px;border-radius:12px;border:1px solid #B69A65;background:rgba(255,255,255,.08);color:#F7F3E9;font:700 14px system-ui,sans-serif;cursor:pointer}
+#volP button[aria-pressed="true"]{background:#B69A65;color:#172B49}`;
+  document.head.appendChild(css);
+  const p = document.createElement('div'); p.id = 'volP'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Sound settings');
+  p.innerHTML = `<b>🔊 Sound</b><label for="vM">🎵 Music</label><div class="rw"><input type="range" id="vM" min="0" max="100" step="5"><output id="oM"></output></div>
+<label for="vV">🗣️ Voices &amp; sounds</label><div class="rw"><input type="range" id="vV" min="0" max="100" step="5"><output id="oV"></output></div>
+<button type="button" id="vMute" aria-pressed="false">🔇 Mute all</button>`;
+  document.body.appendChild(p);
+  const vM = p.querySelector('#vM'), vV = p.querySelector('#vV'), oM = p.querySelector('#oM'), oV = p.querySelector('#oV'), mu = p.querySelector('#vMute');
+  const show = () => { vM.value = Math.round(LV.m * 100); vV.value = Math.round(LV.v * 100); oM.textContent = vM.value + '%'; oV.textContent = vV.value + '%'; };
+  const save = () => { try { localStorage.setItem('kolejRasikh.vol', JSON.stringify(LV)); } catch (e) {} Sound.setVol(); dispatchEvent(new Event('rasikh:vol')); show(); };
+  vM.addEventListener('input', () => { LV.m = vM.value / 100; save(); });
+  vV.addEventListener('input', () => { LV.v = vV.value / 100; save(); });
+  vV.addEventListener('change', () => Sound.sfx('chime'));
+  mu.addEventListener('click', () => { const m = Sound.toggleMute(); b.textContent = m ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(m)); mu.setAttribute('aria-pressed', String(m)); mu.textContent = m ? '🔊 Sound on' : '🔇 Mute all'; dispatchEvent(new Event('rasikh:mute')); });
+  const place = () => { const r = b.getBoundingClientRect(); p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 8) + 'px'; p.style.left = Math.max(8, Math.min(innerWidth - 258, r.right - 250)) + 'px'; };
+  b.setAttribute('aria-label', 'Sound settings'); b.setAttribute('aria-haspopup', 'dialog');
+  b.addEventListener('click', e => { e.stopPropagation(); Sound.ensure(); p.hidden = !p.hidden; if (!p.hidden) { show(); place(); } });
+  document.addEventListener('pointerdown', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) p.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') p.hidden = true; });
+  addEventListener('resize', () => { if (!p.hidden) place(); });
+})();
+
+/* =========================================================
+   D. STAGE — layout, sprites, dialogue
+   ========================================================= */
+const stage = $('#stage'), arena = $('#arena'), fxL = $('#fx'), dlg = $('#dlg');
+const SL = { L: $('#sprL'), R: $('#sprR') }, onSide = { L: null, R: null };
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  stage.classList.toggle('wide', w >= 900 && h >= 600);
+  document.documentElement.style.setProperty('--dlgH', (w < 560 ? 124 : 150) + 'px');
+  sizeBook();
+}
+addEventListener('resize', layout); addEventListener('rasikh:fit', layout);
+
+function setSprite(side, who, emo) {
+  const el = SL[side], img = el.querySelector('img');
+  const src = A(who + '-' + emo) || A(who + '-neutral');
+  if (onSide[side] !== who) {
+    onSide[side] = who; el.querySelector('.tag').textContent = CAST[who].name; img.src = src;
+    el.classList.remove('empty');
+    anim(el, [{ transform: `translateX(${side === 'L' ? -60 : 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420 });
+  } else if (!img.src.endsWith(src.slice(-30))) {
+    img.src = src;
+    anim(img, [{ opacity: .4, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 220 });
+  }
+}
+function clearSprites() { ['L', 'R'].forEach(s => { SL[s].getAnimations().forEach(a => a.cancel()); onSide[s] = null; SL[s].classList.add('empty'); SL[s].classList.remove('dim'); }); }
+function emoteFx(side, emo) {
+  const el = SL[side], fr = el.querySelector('.fr'), face = dlg.querySelector('.face'), e = el.querySelector('.emote');
+  const targets = stage.classList.contains('wide') ? [fr] : [face];
+  const mv = {
+    shock: [{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(0)' }],
+    happy: [{ transform: 'translateY(0)' }, { transform: 'translateY(-16px)' }, { transform: 'translateY(0)' }],
+    excited: [{ transform: 'translateY(0)' }, { transform: 'translateY(-18px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }],
+    embarrassed: [{ transform: 'rotate(0)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(0)' }],
+    annoyed: [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }],
+    arguing: [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateX(' + (side === 'L' ? 14 : -14) + 'px)' }, { transform: 'scale(1)' }]
+  }[emo] || [{ transform: 'translateY(0)' }, { transform: 'translateY(-5px)' }, { transform: 'translateY(0)' }];
+  targets.forEach(t => anim(t, mv, { duration: emo === 'shock' ? 380 : 480, fill: 'none' }));
+  const ic = EMOTE[emo];
+  if (ic && stage.classList.contains('wide')) { e.textContent = ic; anim(e, [{ opacity: 0, transform: 'scale(.3) translateY(10px)' }, { opacity: 1, transform: 'scale(1.2)', offset: .3 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1) translateY(-10px)' }], { duration: 1400 }); }
+  if (emo === 'shock') { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+}
+
+let advance = null, skipping = false;
+function showLine(who, emo, text) {
+  const tx = dlg.querySelector('.tx'), nm = dlg.querySelector('.nm'), face = dlg.querySelector('.face');
+  text = text.replace('{name}', pupilName() || 'new student');
+  if (who === 'raja') { setRaja(emo); nm.textContent = CAST.raja.name; face.classList.add('none'); tx.classList.remove('sys'); ['L', 'R'].forEach(s => SL[s].classList.toggle('dim', !!onSide[s])); }
+  else if (who && CAST[who]) { const sc = document.getElementById('sprC'); if (sc && !sc.classList.contains('empty')) sc.classList.add('dim');
+    let side = onSide.L === who ? 'L' : onSide.R === who ? 'R' : CAST[who].side;
+    setSprite(side, who, emo);
+    ['L', 'R'].forEach(s => SL[s].classList.toggle('dim', s !== side && !!onSide[s]));
+    nm.textContent = CAST[who].name; face.classList.remove('none'); face.querySelector('img').src = A(who + '-' + emo) || A(who + '-neutral');
+    tx.classList.remove('sys'); emoteFx(side, emo); Sound.voice(who);
+  } else { nm.textContent = ''; face.classList.add('none'); tx.classList.add('sys'); ['L', 'R'].forEach(s => SL[s].classList.toggle('dim', !!onSide[s])); }
+  tx.innerHTML = esc(text).replace(/\[\[(.+?)\]\]/g, '<b class="gw">$1</b>');
+  anim(tx, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260 });
+}
+/* say(): show a line and wait for a tap (or auto time) */
+function say(who, emo, text, auto) {
+  const t = TOK;
+  showLine(who, emo, text);
+  dlg.querySelector('.nx').style.visibility = auto ? 'hidden' : 'visible';
+  return new Promise(res => {
+    const done = () => { if (t !== TOK) return; advance = null; res(); };
+    advance = done;
+    if (skipping) setTimeout(done, 40);
+    else if (auto) setTimeout(() => { if (advance === done) done(); }, auto);
+  });
+}
+async function talk(lines) { for (const l of lines) await say(l[0], l[1], l[2]); }
+/* prompt(): an instruction line while the pupil plays (no tap needed) */
+function prompt(who, emo, text) { skipping = false; $('#skip').hidden = true; showLine(who, emo, text); dlg.querySelector('.nx').style.visibility = 'hidden'; advance = null; }
+function nextLine() { if (advance) { Sound.sfx('blip'); advance(); } }
+dlg.addEventListener('click', nextLine);
+dlg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextLine(); } });
+$('#skip').addEventListener('click', e => { e.stopPropagation(); skipping = true; if (advance) advance(); });
+function talking(on) { $('#skip').hidden = !on; if (!on) skipping = false; }
+
+/* fx helpers */
+function flash(o = .9, d = 380) { const f = document.createElement('div'); f.className = 'flash'; fxL.appendChild(f); const a = anim(f, [{ opacity: o }, { opacity: 0 }], { duration: d }); if (a) a.onfinish = () => f.remove(); else f.remove(); }
+async function bandTitle(small, big, ms = 1500) {
+  Sound.sfx('whoosh');
+  const b = document.createElement('div'); b.className = 'band'; b.innerHTML = `<small>${esc(small)}</small><b>${esc(big)}</b>`; fxL.appendChild(b);
+  anim(b, [{ transform: 'translate(-110%,-50%)' }, { transform: 'translate(0,-50%)', offset: .18 }, { transform: 'translate(0,-50%)', offset: .82 }, { transform: 'translate(110%,-50%)' }], { duration: ms, easing: 'ease-in-out' });
+  await new Promise(r => setTimeout(r, RM ? 300 : ms)); b.remove();
+}
+function burstAt(box, x, y, color, n = 14) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'); s.className = 'spark'; s.style.setProperty('--c', color); s.style.left = x + 'px'; s.style.top = y + 'px'; box.appendChild(s);
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 90;
+    const an = anim(s, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.1,.7,.3,1)' });
+    if (an) an.onfinish = () => s.remove(); else s.remove();
+  }
+}
+function confetti(n = 60) {
+  const cols = ['#ffe3a1', '#B69A65', '#c8372d', '#F7F3E9', '#5b8cff', '#3fb58a'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'confetti'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length]; fxL.appendChild(c);
+    const an = anim(c, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translate(${Math.random() * 120 - 60}px, ${stage.clientHeight + 40}px) rotate(${Math.random() * 900}deg)` }], { duration: 1800 + Math.random() * 1600, delay: Math.random() * 500, easing: 'cubic-bezier(.3,.2,.6,1)' });
+    if (an) an.onfinish = () => c.remove(); else c.remove();
+  }
+}
+
+
+
+/* =========================================================
+   E. HELPERS FOR THE CHAMBER
+   ========================================================= */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+saved.done = saved.done || []; saved.res = saved.res || {}; saved.spoken = saved.spoken || {};
+const setRes = (k, v) => { saved.res[k] = v; store.set(KEY, saved); };
+const isMuted = () => $('#btnMute').getAttribute('aria-pressed') === 'true';
+let curVoice = null, started = false; const history = [];
+addEventListener('rasikh:vol', () => { if (curVoice) curVoice.volume = LV.v; });
+function sizeBook() {}
+$('#btnHist').addEventListener('click', () => { $('#hBody').innerHTML = history.length ? history.map(h => `<p><b>${esc(h[0])}:</b> ${esc(h[1].replace(/\[\[|\]\]/g, ''))}</p>`).join('') : '<p>Nothing yet.</p>'; $('#hist').hidden = false; Sound.sfx('blip'); });
+$('#hClose').addEventListener('click', () => { $('#hist').hidden = true; });
+function focusMode(on) { stage.classList.toggle('focus', !!on); }
+function cast2(l, r) { clearSprites(); SL.L.classList.remove('peek'); if (l) setSprite('L', l[0], l[1]); if (r) setSprite('R', r[0], r[1]); }
+/* the room: Raja at his desk */
+$('#lib').style.backgroundImage = `url("${A('library')}")`;
+const SC = $('#sprC'), rImg = SC.querySelector('img');
+function setRaja(emo) {
+  const src = A('raja-' + emo) || A('raja-serious');
+  SC.classList.remove('sil', 'dim');
+  if (rImg.getAttribute('src') !== src) { rImg.src = src; anim(rImg, [{ opacity: .6, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); }
+}
+function rajaShow(mode) { // 'off' | 'sil' | 'on'
+  SC.getAnimations().forEach(x => x.cancel());
+  if (mode === 'off') { SC.classList.add('empty'); SC.classList.remove('sil'); stage.classList.remove('trio'); $('#lib').classList.remove('lit'); return; }
+  SC.classList.remove('empty'); stage.classList.add('trio');
+  if (mode === 'sil') { SC.classList.add('sil'); rImg.src = A('sil'); }
+  else { $('#lib').classList.add('lit'); setRaja('serious'); }
+}
+function stopVoice() { if (curVoice) { try { curVoice.pause(); } catch (e) {} curVoice = null; } Sound.duck(1); }
+/* Raja speaks one recorded line and waits for a tap (tap during the line skips it) */
+function rsay(file) {
+  const [emo, text] = RL[file], t = TOK;
+  showLine('raja', emo, text); history.push(['RAJA', text]);
+  const nx = dlg.querySelector('.nx'); nx.style.visibility = 'hidden';
+  return new Promise(res => {
+    stopVoice();
+    const a = new Audio(A('v-' + file)); a.muted = isMuted(); a.volume = LV.v; curVoice = a; Sound.duck(.1);
+    let over = false;
+    const done = () => { advance = null; if (curVoice === a) stopVoice(); if (t === TOK) res(); };
+    const fin = () => { if (over) return; over = true; clearTimeout(to); if (curVoice === a) stopVoice(); if (t !== TOK) return; nx.style.visibility = 'visible'; advance = done; if (skipping) done(); };
+    advance = () => { fin(); done(); };
+    a.addEventListener('ended', fin); a.addEventListener('error', () => setTimeout(fin, 900 + text.length * 40));
+    const to = setTimeout(fin, 16000);
+    if (skipping) { fin(); return; }
+    a.play().catch(() => setTimeout(fin, 900 + text.length * 40));
+  });
+}
+/* Raja says a line while a card stays open (no tap needed) */
+function rvoice(file) {
+  const [emo, text] = RL[file];
+  showLine('raja', emo, text); dlg.querySelector('.nx').style.visibility = 'hidden'; advance = null; history.push(['RAJA', text]);
+  stopVoice(); const a = new Audio(A('v-' + file)); a.muted = isMuted(); a.volume = LV.v; curVoice = a; Sound.duck(.1);
+  return new Promise(res => { let d = false; const f = () => { if (d) return; d = true; if (curVoice === a) stopVoice(); res(); }; a.addEventListener('ended', f); a.addEventListener('error', () => setTimeout(f, 600)); setTimeout(f, 12000); a.play().catch(() => setTimeout(f, 600)); });
+}
+
+/* =========================================================
+   F. SPEAKING: speech recognition (when allowed) or say-it-aloud
+   ========================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let micMode = SR ? 'mic' : 'self', micNote = SR ? '' : 'This browser cannot listen. Say it out loud, then tap ✅.';
+let curRec = null, curStream = null;
+const norm = s => ' ' + String(s).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+const hasAlt = (t, alt) => t.includes(' ' + norm(alt).trim() + ' ') || (alt.includes(' ') && t.includes(norm(alt).trim()));
+function check(text, keys, need, req) {
+  const t = norm(text), hit = keys.map(g => g.some(a => hasAlt(t, a)));
+  const n = hit.filter(Boolean).length;
+  return { ok: n >= need && (req || []).every(i => hit[i]), hit };
+}
+function markKeys(text, keys) {
+  let h = esc(text);
+  keys.flat().filter(a => a.length > 2).sort((a, b) => b.length - a.length).forEach(a => { h = h.replace(new RegExp('\\b(' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'gi'), '<span class="kw">$1</span>'); });
+  return h.replace(/<span class="kw">(<span class="kw">)+/g, '<span class="kw">');
+}
+function stopMic() {
+  if (curRec) { try { curRec.onend = null; curRec.abort(); } catch (e) {} curRec = null; }
+  if (curStream) { curStream.getTracks().forEach(t => t.stop()); curStream = null; }
+}
+function modelVoice(text) {
+  try { const s = window.speechSynthesis; if (!s) return false; s.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/\[\[|\]\]/g, '')); u.lang = 'en-GB'; u.rate = .88;
+    const v = s.getVoices().find(v => /en-GB/i.test(v.lang)) || s.getVoices().find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
+    Sound.duck(.15); u.onend = () => Sound.duck(1); s.speak(u); return true; } catch (e) { return false; }
+}
+/* one speaking task. Resolves { ok, verified, tries, heard, mode } */
+function speakTask(o) {
+  const t = TOK;
+  return new Promise(res => {
+    let tries = 0, heardBest = '', blobURL = null, finished = false;
+    const draw = () => {
+      arena.innerHTML = `<div class="card2 spk"><h3>🎙️ ${esc(o.title || 'Say it!')}</h3><div class="model">${markKeys(o.model, o.keys)}</div>
+        <div class="qrow"><button type="button" class="lbtn" id="mdl">🔊 Listen first</button></div>
+        ${micMode === 'mic' ? '<button type="button" class="micb" id="micB" aria-label="Tap and speak">🎙️<small>Tap &amp; speak</small></button>' : '<button type="button" class="micb self" id="selfB">✅ I said it out loud!</button>'}
+        <div class="heard" id="hd" aria-live="polite">${micMode === 'self' && micNote ? esc(micNote) : ''}</div>
+        <div class="qrow" id="aft" style="margin-top:8px"></div></div>`;
+      focusMode(true);
+      $('#mdl').onclick = () => { if (!modelVoice(o.model)) $('#hd').textContent = 'Read it slowly in your head first, then say it.'; Sound.sfx('blip'); };
+      if (micMode === 'mic') $('#micB').onclick = listen; else $('#selfB').onclick = () => finish(true, false);
+    };
+    const addMe = () => {
+      const aft = $('#aft'); if (!finished || !blobURL || !aft || aft.querySelector('#me')) return;
+      aft.insertAdjacentHTML('afterbegin', '<button type="button" class="lbtn" id="me">🔁 Hear yourself</button>');
+      $('#me').onclick = () => { stopVoice(); const a = new Audio(blobURL); a.volume = LV.v; Sound.duck(.1); a.onended = () => Sound.duck(1); a.play().catch(() => {}); };
+    };
+    const finish = (ok, verified) => {
+      if (finished) return; finished = true; stopMic();
+      const r = { ok, verified, tries, heard: heardBest, mode: micMode };
+      if (o.id) { saved.spoken[o.id] = r; store.set(KEY, saved); }
+      const aft = $('#aft'); if (!aft) { res(r); return; }
+      aft.innerHTML = '<button type="button" class="gob" id="nx">Next ▶</button>'; addMe();
+      const b = $('#micB') || $('#selfB'); if (b) b.disabled = true;
+      $('#nx').onclick = () => { Sound.sfx('blip'); res(r); };
+      if (ok) { Sound.sfx('chime'); burstAt(fxL, stage.clientWidth / 2, stage.clientHeight * .45, '#ffd36b', 12); }
+    };
+    const toSelf = why => { micMode = 'self'; micNote = why; stopMic(); draw();
+      if (window.top !== window && /^https?:/.test(location.href) && $('#aft')) { $('#aft').innerHTML = '<button type="button" class="lbtn" id="full">↗ Open full screen to use the mic</button>'; $('#full').onclick = () => window.open(location.href, '_blank', 'noopener'); }
+    };
+    async function listen() {
+      if (curRec || finished) return;
+      const b = $('#micB'), hd = $('#hd'); tries++;
+      b.classList.add('rec'); b.querySelector('small').textContent = 'Listening…'; hd.classList.remove('ok'); hd.innerHTML = '…';
+      Sound.duck(0); stopVoice();
+      try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+      let chunks = [], recd = null;
+      try {
+        curStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (window.MediaRecorder) { recd = new MediaRecorder(curStream); recd.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; recd.onstop = () => { if (!chunks.length) return; if (blobURL) URL.revokeObjectURL(blobURL); blobURL = URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || 'audio/webm' })); addMe(); }; recd.start(); }
+      } catch (e) { Sound.duck(1); if (t === TOK) toSelf('The microphone is blocked here, so say it out loud, then tap ✅.'); return; }
+      if (t !== TOK) { stopMic(); return; }
+      const rec = new SR(); curRec = rec; rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
+      let finalAlts = [], interim = '', errored = '';
+      const safety = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 9000);
+      rec.onresult = e => {
+        interim = ''; finalAlts = [];
+        for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { for (let k = 0; k < r.length; k++) finalAlts.push(r[k].transcript); } else interim += r[0].transcript; }
+        hd.innerHTML = '<q>' + esc((finalAlts[0] || '') + ' ' + interim) + '</q>';
+      };
+      rec.onerror = e => { errored = e.error || 'error'; };
+      rec.onend = () => {
+        clearTimeout(safety); curRec = null; Sound.duck(1);
+        try { if (recd && recd.state !== 'inactive') recd.stop(); } catch (e) {}
+        if (curStream) { curStream.getTracks().forEach(x => x.stop()); curStream = null; }
+        if (t !== TOK || finished) return;
+        b.classList.remove('rec'); b.querySelector('small').textContent = 'Tap & speak';
+        if (/not-allowed|service-not-allowed|audio-capture|network/.test(errored)) { toSelf(errored === 'network' ? 'Listening needs the internet. Say it out loud, then tap ✅.' : 'The microphone is blocked here, so say it out loud, then tap ✅.'); return; }
+        const alts = finalAlts.length ? finalAlts : (interim ? [interim] : []);
+        if (!alts.length) { hd.innerHTML = '🤔 I didn’t hear anything. Tap 🎙️ and speak a bit louder!'; Sound.sfx('no'); if (tries >= 3) finish(false, false); return; }
+        let best = null; alts.forEach(a => { const c = check(a, o.keys, o.need || 2, o.req); if (!best || c.hit.filter(Boolean).length > best.c.hit.filter(Boolean).length || (c.ok && !best.c.ok)) best = { a, c }; });
+        heardBest = best.a;
+        hd.innerHTML = 'I heard: <q>' + markKeys(best.a, o.keys) + '</q>';
+        if (best.c.ok) { hd.classList.add('ok'); hd.insertAdjacentHTML('beforeend', '<br>✔ Clear and correct!'); finish(true, true); }
+        else {
+          Sound.sfx('no');
+          const miss = o.keys.filter((g, i) => !best.c.hit[i]).map(g => '“' + g[0] + '”');
+          hd.insertAdjacentHTML('beforeend', `<br>Try again. Don’t forget ${miss.join(' and ')}. (${tries}/3)`);
+          if (tries >= 3) { hd.insertAdjacentHTML('beforeend', '<br>Good effort! Let’s keep going.'); finish(false, false); }
+        }
+      };
+      try { rec.start(); } catch (e) { clearTimeout(safety); curRec = null; toSelf('The microphone is blocked here, so say it out loud, then tap ✅.'); }
+    }
+    draw();
+  });
+}
+
+/* =========================================================
+   G. ACTIVITY PIECES
+   ========================================================= */
+function buildQ(item, n) {
+  const t = TOK;
+  return new Promise(res => {
+    const pool = shuffle(item.tiles.concat(item.wrong)); let chosen = [], first = true;
+    arena.innerHTML = `<div class="card2"><h3>🗂️ Question ${n} of ${ASK.length}: build it!</h3><div class="slots" id="sl" aria-live="polite"></div><div class="qrow" id="tl">${pool.map((w, i) => `<button type="button" class="tile" data-i="${i}">${esc(w)}</button>`).join('')}</div><div class="qrow" style="margin-top:10px"><button type="button" class="lbtn" id="und">↩ Undo</button></div><div class="hint2" id="bh">Tap the words in order. One word does not belong!</div></div>`;
+    focusMode(true);
+    const drawSl = () => { $('#sl').innerHTML = chosen.map(i => `<span class="tile">${esc(pool[i])}</span>`).join(''); $$('#tl .tile').forEach(b => b.hidden = chosen.includes(+b.dataset.i)); };
+    $('#und').onclick = () => { chosen.pop(); drawSl(); Sound.sfx('blip'); };
+    $('#tl').onclick = e => {
+      const b = e.target.closest('.tile'); if (!b || t !== TOK) return;
+      chosen.push(+b.dataset.i); drawSl(); Sound.sfx('tick');
+      if (chosen.length < item.tiles.length) return;
+      const ok = chosen.map(i => pool[i]).join(' ') === item.tiles.join(' ');
+      if (ok) { $('#sl').classList.add('ok'); Sound.sfx('chime'); $('#bh').textContent = first ? '✔ Perfect question!' : '✔ Now it’s right!'; $$('#tl .tile').forEach(x => x.disabled = true); setTimeout(() => res(first), 800); }
+      else { first = false; $('#sl').classList.add('no'); Sound.sfx('no'); $('#bh').textContent = pool.some((w, i) => chosen.includes(i) && w === item.wrong) ? `Hmm… “${item.wrong}” doesn’t belong. Try again!` : 'Check the order. Start with the question word!'; setTimeout(() => { if (t !== TOK) return; $('#sl').classList.remove('no'); chosen = []; drawSl(); }, 900); }
+    };
+  });
+}
+function chooseAns(s, n) {
+  const t = TOK;
+  return new Promise(res => {
+    let first = true;
+    arena.innerHTML = `<div class="card2"><h3>🔥 Hot Seat · question ${n} of 2</h3><div class="qtext">${esc(s.frame).replace('___', '<span class="blank" id="bl">?</span>')}</div><div class="qrow" id="qr">${s.opts.map((o, i) => `<button type="button" class="qbtn" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="hint2" id="qh">⏰ <b>since</b> + a point in time · ⏳ <b>for</b> + a length of time</div></div>`;
+    focusMode(true);
+    $('#qr').onclick = async e => {
+      const b = e.target.closest('.qbtn'); if (!b || b.disabled || t !== TOK) return; const i = +b.dataset.i;
+      if (s.ok.includes(i)) { b.classList.add('ok'); $('#bl').textContent = s.opts[i]; Sound.sfx('chime'); $$('#qr .qbtn').forEach(x => x.disabled = true); await rvoice('r-15'); if (t === TOK) res({ first, pick: s.opts[i] }); }
+      else { first = false; b.classList.add('no'); b.disabled = true; Sound.sfx('no'); $('#qh').innerHTML = `“${esc(s.opts[i])}”? ${/^since \d/.test(s.opts[i]) ? '3 years / 6 years is a <b>length</b> of time → use <b>for</b>.' : 'Year 1 / Year 3 is a <b>point</b> in time → use <b>since</b>.'}`; rvoice('r-16'); }
+    };
+  });
+}
+function pickFrom(list, title, cls) {
+  const t = TOK;
+  return new Promise(res => {
+    arena.innerHTML = `<div class="card2"><h3>${esc(title)}</h3><div class="chips ${cls || ''}" id="ch">${list.map((j, i) => `<button type="button" class="chip" data-i="${i}"><i>${j[1]}</i>${esc(j[0])}</button>`).join('')}</div></div>`;
+    focusMode(true);
+    $('#ch').onclick = e => { const b = e.target.closest('.chip'); if (!b || t !== TOK) return; b.setAttribute('aria-pressed', 'true'); Sound.sfx('pop'); $$('#ch .chip').forEach(x => x.disabled = true); setTimeout(() => res(+b.dataset.i), 350); };
+  });
+}
+function wordPop(word, em, meaning) {
+  const d = document.createElement('div'); d.className = 'wpop'; d.innerHTML = `<b>${em} ${esc(word)}</b>${esc(meaning)}`; stage.appendChild(d);
+  anim(d, [{ opacity: 0, transform: 'translateY(-14px) rotate(-3deg)' }, { opacity: 1, transform: 'rotate(1deg)' }], { duration: 400 }); Sound.sfx('pin');
+  return () => { anim(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }); setTimeout(() => d.remove(), 320); };
+}
+function clueCard(i, em, html) { arena.innerHTML = `<div class="clue"><i>${em}</i><b>CLUE ${i}</b><p>${html}</p></div>`; anim(arena.querySelector('.clue'), [{ opacity: 0, transform: 'translateY(20px) rotate(-6deg)' }, { opacity: 1, transform: 'rotate(-1.5deg)' }], { duration: 420 }); Sound.sfx('flip'); }
+function namePass() {
+  return new Promise(res => {
+    arena.innerHTML = `<form class="pass" id="ps"><div class="stub">VISITOR</div><div class="body"><b>🎤 INTERVIEW PASS</b><label for="pIn" style="font:700 14px/1.3 var(--game)">Your name (first name is enough)</label><input id="pIn" maxlength="24" autocomplete="off" placeholder="Type your name"><button class="okb" type="submit">✔ Done</button></div></form>`;
+    focusMode(true); prompt('arjuna', 'explain', 'Write your name on the pass, please. 🎤');
+    const f = $('#ps'), inp = $('#pIn'); setTimeout(() => inp.focus(), 60);
+    f.addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim().replace(/[^\p{L}\p{M} .'’-]/gu, '').slice(0, 24); if (!v) { inp.focus(); return; } Sound.sfx('chime'); arena.innerHTML = ''; res(v.split(/\s+/).slice(0, 2).join(' ')); });
+  });
+}
+
+/* =========================================================
+   H. THE INTERVIEW
+   ========================================================= */
+const hud = $('#hud');
+function drawHud(cur) { hud.innerHTML = CHAPTERS.map((c, i) => `<button type="button" class="pill${i === cur ? ' on' : ''}${saved.done.includes(i) ? ' done' : ''}" data-c="${i}" aria-label="${esc(c[0])}"><b>${saved.done.includes(i) && i !== cur ? '✓' : c[1]}</b><span>${esc(c[0])}</span></button>`).join(''); }
+hud.addEventListener('click', e => { const b = e.target.closest('.pill'); if (b && started) { Sound.sfx('blip'); runFrom(+b.dataset.c); } });
+function markDone(i) { if (!saved.done.includes(i)) saved.done.push(i); store.set(KEY, saved); }
+const TRACK_OF = ['office', 'office', 'tense', 'calm', 'calm'];
+async function runFrom(i) {
+  const t = ++TOK; advance = null; skipping = false; stopMic(); stopVoice(); stage.classList.remove('clues');
+  $$('.wpop').forEach(x => x.remove());
+  for (let c = i; c < CH.length; c++) {
+    if (t !== TOK) return;
+    arena.innerHTML = ''; fxL.innerHTML = ''; drawHud(c); talking(true); clearSprites(); focusMode(false); Sound.duck(1);
+    Sound.music(TRACK_OF[c]); rajaShow(c > 0 ? 'on' : 'off');
+    await bandTitle(c === 0 ? 'INTERVIEW CHAMBER' : c === 4 ? 'RESULT' : 'PART ' + c, CHAPTERS[c][1] + ' ' + CHAPTERS[c][0]);
+    if (t !== TOK) return;
+    await CH[c]();
+    if (t !== TOK) return;
+    markDone(c);
+  }
+}
+/* ---------- 0. the waiting room: who is the special guest? ---------- */
+async function waiting() {
+  const t = TOK;
+  rajaShow('off');
+  await say(null, null, '📚 The waiting room of the Interview Chamber. It is very… quiet.');
+  cast2(['uwais', 'embarrassed'], ['naim', 'neutral']);
+  await say('uwais', 'embarrassed', 'W-why is it so quiet in here…?');
+  await say('naim', 'neutral', 'Arjuna invited a special guest. Even I don’t know who.');
+  rajaShow('sil'); anim(SC, [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 900, fill: 'none' }); Sound.sfx('whoosh');
+  await say('uwais', 'shock', 'Th-there! Someone is sitting in the dark! 😱');
+  await say('arjuna', 'happy', 'Relax, Uwais. I know who it is. {name}, let’s guess together! 🔍');
+  if (t !== TOK) return;
+  // name: from the Admissions register, or a visitor pass
+  const reg = (R && R.name && R.name()) || '';
+  if (!saved.name && reg) { saved.name = reg; store.set(KEY, saved); }
+  if (!saved.name) { saved.name = await namePass(); store.set(KEY, saved); if (R && R.setName && !(R.hasCard && R.hasCard())) R.setName(saved.name); if (t !== TOK) return; talking(true); await say('arjuna', 'happy', `Thank you, ${saved.name}!`); }
+  focusMode(true); stage.classList.add('clues');
+  clueCard(1, '🕰️', 'He has been a prefect <em>for</em> two years.');
+  await say('arjuna', 'explain', 'Clue 1: he has been a prefect [[for]] two years.');
+  await say('uwais', 'excited', 'A famous CHEF? 🍳');
+  await say('naim', 'annoyed', 'A chef… who is a prefect? Think, Uwais.');
+  clueCard(2, '🤝', 'He has been my partner <em>since</em> our first day.');
+  await say('arjuna', 'explain', 'Clue 2: he has been my partner [[since]] our first day.');
+  await say('uwais', 'excited', 'A K-POP STAR?! 🎤');
+  await say('arjuna', 'thinking', 'No, and no.');
+  clueCard(3, '⚖️', 'He wins every argument.');
+  await say('arjuna', 'explain', 'Clue 3: he wins every argument. Every. Single. One.');
+  await say('naim', 'confident', '…Wait. Partner. Prefect. Wins every argument. Don’t tell me—');
+  if (t !== TOK) return;
+  // the reveal
+  arena.innerHTML = ''; focusMode(false); stage.classList.remove('clues'); Sound.music('tense'); Sound.sfx('bang'); flash(.95, 600);
+  rajaShow('on');
+  anim(SC, [{ transform: 'scale(1.1)', filter: 'brightness(2.4)' }, { transform: 'none', filter: 'none' }], { duration: 1100, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'none' });
+  await bandTitle('SPECIAL GUEST', '👑 RAJA ISKANDAR', 1800);
+  if (t !== TOK) return;
+  cast2(['uwais', 'shock'], ['naim', 'cheeky']);
+  anim(SL.L, [{ transform: 'translateY(0)' }, { transform: 'translateY(-60px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-22px)' }, { transform: 'translateY(0)' }], { duration: 650, fill: 'none' });
+  await say('uwais', 'shock', 'AAAAH! I-IT’S RAJA!! 😱');
+  SL.L.classList.add('peek');
+  await say('naim', 'cheeky', 'Bro. He hasn’t even said anything. 😂');
+  await say('naim', 'cheeky', 'You’re scared of Raja, aren’t you?');
+  await say('uwais', 'embarrassed', 'I-I’m NOT scared! I’m just… very respectful!');
+  SL.L.classList.remove('peek');
+  Sound.music('office');
+  cast2(['uwais', 'embarrassed'], ['arjuna', 'happy']);
+  await say('arjuna', 'happy', 'Raja! My partner. 🤝');
+  await say('arjuna', 'explain', `${saved.name || 'Friend'}, meet Raja Iskandar, our Assistant Head Prefect.`);
+  clearSprites();
+  await rsay('r-01');
+  await rsay('r-02');
+}
+/* ---------- 1. interview Raja ---------- */
+async function interviewRaja() {
+  const t = TOK; let built = 0; const miss = [];
+  cast2(null, ['arjuna', 'explain']);
+  await say('arjuna', 'explain', 'Your turn, {name}! Build each question, then SAY it out loud. 🎙️');
+  await say('arjuna', 'happy', 'Tap 🎙️, speak clearly, and the room will listen. 👂');
+  clearSprites(); await rsay('r-03'); if (t !== TOK) return;
+  for (let i = 0; i < ASK.length; i++) {
+    const it = ASK[i];
+    prompt(null, null, i === 3 ? 'Ask him WHY. 🤔' : 'Build the question. 🗂️');
+    const first = await buildQ(it, i + 1); if (t !== TOK) return;
+    if (first) built++; else miss.push(it.model);
+    prompt(null, null, 'Now say your question to Raja! 🎙️');
+    await speakTask({ id: 'ask' + (i + 1), title: 'Ask Raja!', model: it.model, keys: it.keys, need: 2, req: [0] }); if (t !== TOK) return;
+    arena.innerHTML = ''; focusMode(false); talking(true);
+    let close = null;
+    if (i === 2) { await rsay(it.ans); close = wordPop('lawyer', '⚖️', 'A lawyer helps people in court and protects what is fair.'); await say('arjuna', 'happy', 'A [[lawyer]]! ⚖️ That’s a new cool job for our list.'); close(); }
+    else await rsay(it.ans);
+    if (t !== TOK) return;
+    if (i === 0) await rsay('r-09');
+    if (i === 1) { cast2(['uwais', 'embarrassed'], null); await say('uwais', 'embarrassed', 'I… I don’t HIDE. I just… stand behind things. 😅'); clearSprites(); }
+    if (i === 3) {
+      cast2(['uwais', 'neutral'], ['naim', 'annoyed']);
+      await say('uwais', 'neutral', '(whispers) That explains why he always wins arguments…');
+      await say('naim', 'annoyed', 'He beat me in a debate. Twice. 😤');
+      clearSprites(); await rsay('r-08');
+    }
+    if (t !== TOK) return;
+  }
+  setRes('ask', { c: built, t: ASK.length, miss });
+}
+/* ---------- 2. the hot seat: for and since ---------- */
+async function hotSeat() {
+  const t = TOK; let fs = 0; const miss = [], answers = [];
+  cast2(['uwais', 'shock'], null);
+  await say('uwais', 'shock', 'Uh-oh. The HOT SEAT. Good luck, {name}… 🔥');
+  clearSprites(); await rsay('r-10'); if (t !== TOK) return;
+  for (let i = 0; i < SEAT.length; i++) {
+    const s = SEAT[i];
+    arena.innerHTML = ''; focusMode(false); talking(true);
+    await rsay(s.q); if (t !== TOK) return;
+    const r = await chooseAns(s, i + 1); if (t !== TOK) return;
+    if (r.first) fs++; else miss.push(s.frame.replace('___', s.opts[s.ok[0]]) + ' / ' + s.opts[s.ok[1]]);
+    const sent = s.start + ' ' + r.pick + '.', w = r.pick.split(' ')[0], rest = r.pick.split(' ').slice(1).join(' ').toLowerCase();
+    const NUM = { 1: 'one', 3: 'three', 6: 'six' }, num = rest.match(/\d+/), tm = [rest, rest.replace(/\d+/, d => NUM[d] || d), /year \d/.test(rest) ? 'year' : 'years'];
+    answers.push(sent);
+    prompt(null, null, 'Now answer Raja out loud! 🎙️');
+    await speakTask({ id: 'seat' + (i + 1), title: 'Answer Raja!', model: sent, keys: [['have been', 'have known', 'been', 'known'], [w], tm], need: 2, req: [1] }); if (t !== TOK) return;
+  }
+  setRes('fs', { c: fs, t: SEAT.length, miss, answers });
+}
+/* ---------- 3. my dream job ---------- */
+async function dreamJob() {
+  const t = TOK;
+  arena.innerHTML = ''; focusMode(false); talking(true);
+  await rsay('r-13'); if (t !== TOK) return;
+  prompt(null, null, 'Choose your dream job. 🌟');
+  const j = JOBS[await pickFrom(JOBS, '🌟 What do you want to be?')]; if (t !== TOK) return;
+  const s1 = `I want to be ${j[2]} ${j[0]}.`;
+  prompt(null, null, 'Tell Raja your dream! 🎙️');
+  await speakTask({ id: 'dream', title: 'Tell Raja your dream!', model: s1, keys: [['want to be', 'wanna be', 'want to become', 'want to b'], j[3]], need: 1, req: [0] }); if (t !== TOK) return;
+  arena.innerHTML = ''; focusMode(false); talking(true);
+  await rsay('r-14'); if (t !== TOK) return;
+  prompt(null, null, 'Why? Choose a reason. 💭');
+  const rs = REASONS[await pickFrom(REASONS, '💭 Why do you want to be ' + j[2] + ' ' + j[0] + '?', 'r')]; if (t !== TOK) return;
+  const s2 = `I want to be ${j[2]} ${j[0]} because ${rs[0].replace(/^I /, 'I ')}.`;
+  prompt(null, null, 'Say your full answer! 🎙️');
+  await speakTask({ id: 'why', title: 'Say WHY!', model: s2, keys: [['because', 'cause', 'cos', 'coz'], j[3]], need: 1, req: [0] }); if (t !== TOK) return;
+  saved.dream = { job: j[0], em: j[1], reason: rs[0], sentence: s2 }; store.set(KEY, saved);
+  arena.innerHTML = ''; focusMode(false); talking(true);
+  await rsay('r-17');
+  if (j[0] === 'lawyer') { cast2(null, ['naim', 'cheeky']); await say('naim', 'cheeky', 'Another lawyer?! Raja, you have a fan. 😏'); clearSprites(); }
+  else if (j[0] === 'firefighter') { cast2(null, ['arjuna', 'happy']); await say('arjuna', 'happy', 'A firefighter? That’s MY dream job too! 🚒'); clearSprites(); }
+}
+/* ---------- 4. the future record ---------- */
+function totals() {
+  const sp = Object.values(saved.spoken || {});
+  return { ask: saved.res.ask || { c: 0, t: 4, miss: [] }, fs: saved.res.fs || { c: 0, t: 2, miss: [] }, said: sp.filter(x => x.ok).length, verified: sp.filter(x => x.verified).length, spokenT: sp.length, mode: sp.some(x => x.mode === 'mic') ? 'mic' : sp.length ? 'self' : '–' };
+}
+async function record() {
+  const t = TOK;
+  arena.innerHTML = ''; focusMode(false);
+  await rsay('r-18'); if (t !== TOK) return;
+  results();
+  Sound.sfx('stamp'); flash(.3, 200);
+  cast2(['uwais', 'excited'], null); talking(true);
+  await say('uwais', 'excited', 'Wow, approved! Can I get interviewed too…?');
+  clearSprites(); await rsay('r-19'); if (t !== TOK) return;
+  cast2(['uwais', 'crying'], null);
+  await say('uwais', 'crying', '…Actually no. Never mind. Can I go home now? 😭');
+}
+function results() {
+  const T = totals(), d = saved.dream || {}, score = T.ask.c + T.fs.c + T.said, total = T.ask.t + T.fs.t + Math.max(8, T.spokenT), pct = score / total;
+  const stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
+  saved.plays = (saved.plays || 0) + 1; store.set(KEY, saved);
+  if (R) { R.record('interview', { score, total, done: true, extra: { questionsBuilt: T.ask.c, forSince: T.fs.c, spoken: T.said, micChecked: T.verified, speakingMode: T.mode, dreamJob: d.job || '', reason: d.reason || '', stars } }); R.badge('smooth-talker', 'Smooth Talker'); }
+  const miss = T.ask.miss.map(m => 'Question: ' + m).concat(T.fs.miss.map(m => 'For/since: ' + m));
+  arena.innerHTML = `<div class="res"><h3>🎤 INTERVIEW COMPLETE!</h3>
+    <div class="frec"><div class="fh"><img src="${A('logo')}" alt="">KOLEJ RASIKH · FUTURE RECORD</div><div class="fn">${esc(saved.name || 'Student')}</div>
+      <dl><dt>Dream job</dt><dd>${d.em || '🌟'} ${esc(d.job ? d.job.replace(/^./, c => c.toUpperCase()) : '—')}</dd><dt>Because</dt><dd>${esc(d.reason || '—')}</dd><dt>Interviewed by</dt><dd>Raja Iskandar, Assistant Head Prefect</dd></dl>
+      <div class="stamp">APPROVED</div><span class="bdg">🎤 Smooth Talker</span></div>
+    <div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}">⭐</span>`).join('')}</div>
+    <div class="kpis"><div class="kpi"><b>${T.ask.c}/${T.ask.t}</b><small>Questions built</small></div><div class="kpi"><b>${T.fs.c}/${T.fs.t}</b><small>For / since</small></div><div class="kpi"><b>🎙️ ${T.said}/${Math.max(8, T.spokenT)}</b><small>Sentences spoken</small></div><div class="kpi"><b>${T.mode === 'mic' ? '👂 ' + T.verified : '✅'}</b><small>${T.mode === 'mic' ? 'Checked by the mic' : 'Said out loud'}</small></div></div>
+    <div class="mist"><h4>📝 Mistakes to review</h4>${miss.length ? `<ul>${miss.map(m => `<li>✔ <b>${esc(m)}</b></li>`).join('')}</ul>` : '<p style="margin:0;color:#7ff0b0;font:700 15px/1.3 var(--game)">No mistakes. Smooth talker! 🎉</p>'}</div>
+    <div class="row"><a class="big" id="goNext" href="#">Student Records ▶</a><button class="ghost" type="button" id="again">🔁 Interview again</button></div></div>`;
+  anim(arena.querySelector('.frec .stamp'), [{ opacity: 0, transform: 'scale(2.4) rotate(-12deg)' }, { opacity: .9, transform: 'scale(1) rotate(-12deg)' }], { duration: 420, delay: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  anim(arena.querySelector('.res'), [{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
+  focusMode(true); if (stars >= 2) confetti(80); Sound.sfx(stars >= 2 ? 'fanfare' : 'chime');
+  if (R) R.link($('#goNext'), 'records', msg); else $('#goNext').addEventListener('click', e => e.preventDefault());
+  $('#again').onclick = () => { saved.spoken = {}; store.set(KEY, saved); runFrom(1); };
+}
+const CH = [waiting, interviewRaja, hotSeat, dreamJob, record];
+
+/* =========================================================
+   I. TEACHER MODE
+   ========================================================= */
+function dashHTML() {
+  const T = totals(), d = saved.dream, sp = saved.spoken || {};
+  const nm = { ask1: 'Q1 How long… a prefect?', ask2: 'Q2 How long… known Uwais?', ask3: 'Q3 What do you want to be…?', ask4: 'Q4 Why…?', seat1: 'Hot Seat 1 (school)', seat2: 'Hot Seat 2 (best friend)', dream: 'Dream job', why: 'Because…' };
+  return `<h4>📊 Evaluation Dashboard (this device)</h4><div class="dashk"><div class="kpi"><b>${T.ask.c}/${T.ask.t}</b><small>Questions built (first try)</small></div><div class="kpi"><b>${T.fs.c}/${T.fs.t}</b><small>For / since (first try)</small></div><div class="kpi"><b>${T.said}/${Math.max(8, T.spokenT)}</b><small>Sentences spoken</small></div><div class="kpi"><b>${T.verified}</b><small>Checked by speech recognition</small></div><div class="kpi"><b>${T.mode === 'mic' ? '🎙️ Mic' : T.mode === 'self' ? '✅ Self-check' : '–'}</b><small>Speaking mode</small></div><div class="kpi"><b>${d ? d.em + ' ' + esc(d.job) : '–'}</b><small>Dream job</small></div></div>
+    <p style="margin:10px 0 4px"><b>Speaking log:</b></p><ul>${Object.keys(nm).map(k => sp[k] ? `<li>${nm[k]}: ${sp[k].ok ? '✔' : '✖'} ${sp[k].verified ? '(mic heard: “' + esc(sp[k].heard) + '”)' : sp[k].mode === 'self' ? '(said aloud, self-check)' : ''}${sp[k].verified || sp[k].mode === 'mic' ? ' · tries ' + sp[k].tries : ''}</li>` : `<li>${nm[k]}: –</li>`).join('')}</ul>
+    ${d ? `<p style="margin:6px 0"><b>Dream job answer:</b> ${esc(d.sentence)}</p>` : ''}
+    <p class="src">Results are saved on this device and appear in Student Records. Voice recordings are never saved: “Hear yourself” plays only until the page closes.</p>`;
+}
+const DRAWERS = [
+  ['📋', 'DSKP & Learning Objective', '2.1.1 · 1.2.5', () => `<h4>📋 DSKP & Learning Objective</h4><div class="lcards"><article class="lcard"><header><i>🗣️</i>Speaking · How long…?<small>Interview Chamber<br>Pupil’s Book p. 51</small></header><dl>
+    <dt>Content Standard</dt><dd><b>Main:</b> 2.1 Communicate simple information intelligibly<br><b>Complementary:</b> 1.2 Understand meaning in a variety of familiar contexts</dd>
+    <dt>Learning Standard</dt><dd><b>Main:</b> 2.1.1 Give detailed information about themselves and others<br><b>Complementary:</b> 1.2.5 Understand more complex supported questions</dd>
+    <dt>Language focus</dt><dd>Present perfect questions with <i>How long…?</i> and answers with <i>for</i> and <i>since</i>; talking about dream jobs: <i>I want to be… because…</i></dd>
+    <dt>Objective</dt><dd>By the end of the lesson, pupils will be able to ask and answer at least 3 “How long…?” questions about themselves and others, using <i>for</i> and <i>since</i>.</dd>
+    <dt>Success criteria</dt><dd>“I can ask and answer ‘How long…?’ questions.”</dd></dl></article></div>`],
+  ['📚', 'Learning Materials & Approach', 'Model → practise → produce', () => `<h4>📚 Learning Materials & Approach</h4><div class="rsec">
+    <div class="rbox"><h5>📚 Materials</h5><ul><li>Special guest: Raja Iskandar (4 cut-out expressions) with 19 recorded voice lines</li><li>Clue cards with <i>for</i> / <i>since</i></li><li>Word tiles, for/since answer cards, job cards and reason cards</li><li>Speech recognition (browser) with a say-it-aloud fallback</li><li>Model sentences read aloud (🔊 Listen first)</li><li>Music: office theme, tense theme (hot seat), calm theme (dream job)</li></ul></div>
+    <div class="rbox"><h5>🧭 Approach</h5><ul><li>Communicative role-play: a real interview with a guest</li><li>Model first: Raja answers with <i>for</i> and <i>since</i> before pupils do</li><li>Scaffolded speaking: build → listen → say → hear yourself</li><li>Personalisation: pupils talk about their own school, best friend and dream job</li><li>Low anxiety: three tries, hints, and no recordings are stored</li></ul></div></div>`],
+  ['🎮', 'Activities & Assessment', '2 activities', () => `<h4>🎮 Activities & Assessment</h4><div class="rsec">
+    <div class="rbox"><h5>🎮 Activities</h5><ul><li>Waiting room: guess the guest from 3 clues (<i>for</i> / <i>since</i> in context)</li><li>Activity 1, Interview Raja: build 4 questions with word tiles, then say each one</li><li>Activity 2, Hot Seat: choose <i>for</i> or <i>since</i> to answer 2 “How long…?” questions, say the answers, then say “I want to be… because…”</li><li>Future Record card with the pupil’s dream job</li></ul></div>
+    <div class="rbox"><h5>✅ Assessment</h5><ul><li>Questions built correctly at the first try (4)</li><li>For / since chosen correctly at the first try (2)</li><li>Sentences spoken (8): checked by speech recognition, or self-checked</li><li>Speaking log shows what the microphone heard</li><li>Target: ask and answer at least 3 “How long…?” questions</li></ul></div></div>`],
+  ['📊', 'Evaluation Dashboard', 'Results on this device', dashHTML]
+];
+function buildCabinet() {
+  const cab = $('#cabinet');
+  cab.innerHTML = DRAWERS.map((d, i) => `<div class="drawer" data-i="${i}"><button type="button" class="dfront" aria-expanded="false"><span class="lab"><i>${d[0]}</i>${esc(d[1])}<small>${esc(d[2])}</small></span><span class="hd" aria-hidden="true"></span></button><div class="dbody"></div></div>`).join('');
+  cab.addEventListener('click', e => {
+    const f = e.target.closest('.dfront'); if (!f) return;
+    const dr = f.parentNode, open = !dr.classList.contains('open');
+    $$('.drawer').forEach(x => { x.classList.remove('open'); x.querySelector('.dfront').setAttribute('aria-expanded', 'false'); });
+    Sound.sfx(open ? 'whoosh' : 'blip');
+    if (open) { dr.querySelector('.dbody').innerHTML = DRAWERS[+dr.dataset.i][3](); dr.classList.add('open'); f.setAttribute('aria-expanded', 'true'); setTimeout(() => dr.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), 60); }
+  });
+}
+buildCabinet();
+
+/* =========================================================
+   J. MODES, NAV, START (no start button)
+   ========================================================= */
+const msg = t => { const m = $('#msg'); m.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => m.textContent = '', 4000); };
+function setMode(m) {
+  $('#mPupil').setAttribute('aria-pressed', String(m === 'pupil')); $('#mTeacher').setAttribute('aria-pressed', String(m === 'teacher'));
+  $('#pupil').hidden = m !== 'pupil'; $('#teacher').hidden = m !== 'teacher';
+  if (m === 'pupil') layout(); else { stopMic(); }
+  scrollTo({ top: 0, behavior: 'auto' });
+}
+$('#mPupil').addEventListener('click', () => { Sound.sfx('blip'); setMode('pupil'); });
+$('#mTeacher').addEventListener('click', () => { Sound.sfx('blip'); setMode('teacher'); });
+$('#btnPreview').addEventListener('click', () => { Sound.sfx('blip'); setMode('pupil'); });
+const PLACES = [['intro', '🏰 Main Gate'], ['admissions', '🎓 Admissions'], ['academic', '📜 Academic Office'], ['campus', '🗺️ Campus'], ['town', '🏘️ Rasikh Town'], ['knowledge', '🏛️ Knowledge Hall'], ['screening', '🎬 Screening Room'], ['interview', '🎤 Interview Chamber'], ['records', '📊 Student Records'], ['feedback', '💌 Suggestion Box'], ['archives', '📚 Archives']];
+['#places', '#places2'].forEach(sel => {
+  const box = $(sel);
+  box.innerHTML = PLACES.map(p => `<a href="#" data-id="${p[0]}"${p[0] === 'interview' ? ' class="cur" aria-current="page"' : ''}>${p[1]}</a>`).join('');
+  box.querySelectorAll('a').forEach(a => { if (a.dataset.id === 'interview') a.addEventListener('click', e => { e.preventDefault(); $('#mapSheet').hidden = true; }); else if (R) R.link(a, a.dataset.id, msg); else a.addEventListener('click', e => { e.preventDefault(); msg('Open this page from the website menu.'); }); });
+});
+if (R) { R.link($('#navPrev'), 'screening', msg); R.link($('#navNext'), 'records', msg); }
+$('#btnMap').addEventListener('click', () => { Sound.sfx('blip'); $('#mapSheet').hidden = false; });
+$('#mapClose').addEventListener('click', () => { $('#mapSheet').hidden = true; });
+$('#mapSheet').addEventListener('click', e => { if (e.target.id === 'mapSheet') $('#mapSheet').hidden = true; });
+let firstTap = false;
+const onFirst = () => { if (firstTap) return; firstTap = true; Sound.ensure(); const p = hud.querySelector('.pill.on'); Sound.music(TRACK_OF[p ? +p.dataset.c : 0] || 'office'); };
+addEventListener('pointerdown', onFirst, { capture: true }); addEventListener('keydown', onFirst, { capture: true });
+addEventListener('pagehide', stopMic);
+if (R) R.visit('interview');
+layout(); drawHud(-1);
+window.__iSound = () => Sound.state();
+window.__iState = () => saved;
+window.__iMic = m => { micMode = m; micNote = m === 'self' ? 'Say it out loud, then tap ✅.' : ''; };
+started = true;
+const next = saved.done.length >= CH.length ? 0 : CH.findIndex((_, i) => !saved.done.includes(i));
+setTimeout(() => runFrom(Math.max(0, next)), 300);
+})();
+</script>
+</body>
+</html>

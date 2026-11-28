@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Screening Room · Kolej Rasikh</title>
+<meta name="description" content="Naim's Cinema: watch 3 short movies, catch ALREADY and YET, answer listening questions and survive the Interrogation Room. Year 6 English, Unit 4.">
+<link rel="icon" href="assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Caveat:wght@600;700&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  KOLEJ RASIKH · SCREENING ROOM  ("Naim's Cinema · Case Files")
+  Sub-topic 4.3 · Listening · present perfect with ALREADY and YET · Pupil's Book p. 52
+  Opening (jazz tease + Naim forgets the name) → Trailer (already vs yet) → 3 movies (AI video + voiced scene +
+  "Catch it!" + 2 detail questions each) → Uwais's To-Do List → Interrogation Room (Tense song) → dashboard.
+  Visual-novel layout: characters stand big on screen; CC subtitles, History and Replay support listening.
+  Plain HTML, CSS and JavaScript. Page links come from ../shared/rasikh.js.
+-->
+<style>
+
+:root{
+  --navy:#172B49;--navy2:#0b1628;--beige:#E9DFC9;--ivory:#F7F3E9;--gold:#B69A65;--gold-l:#D9C08A;--red:#c8372d;--green:#2c9a5a;
+  --serif:'Cinzel',Georgia,serif;--game:'Baloo 2',system-ui,sans-serif;--sans:Inter,system-ui,sans-serif;--hand:'Caveat',cursive;--impact:'Anton',Impact,sans-serif;
+  --sprW:clamp(200px,21vw,300px);--dlgH:150px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--navy2)}
+body{margin:0;min-height:100vh;background:var(--navy2);color:var(--ivory);font:16px/1.5 var(--sans);letter-spacing:normal;word-spacing:normal;overflow-x:hidden}
+button,a,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold-l);outline-offset:3px}
+img{user-select:none;-webkit-user-drag:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.top{position:relative;z-index:30;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;background:linear-gradient(180deg,#0f1f38,#0b1628);border-bottom:1px solid rgba(217,192,138,.35)}
+.top .logo{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.top h1{margin:0;font:800 17px/1 var(--serif);color:var(--gold-l);white-space:nowrap}
+.top h1 small{display:block;font:600 11px/1.3 var(--sans);color:rgba(247,243,233,.65);margin-top:3px}
+.top .sp{flex:1}
+.modes{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.35)}
+.modes button{padding:7px 12px 5px;border-radius:999px;font:800 13px/1 var(--game);color:rgba(247,243,233,.75);transition:background .25s,color .25s}
+.modes button[aria-pressed="true"]{background:linear-gradient(180deg,#e7cf98,var(--gold));color:var(--navy2);box-shadow:0 2px 0 #7d6537}
+.ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.35)}
+.ib:hover{background:rgba(255,255,255,.14)}
+@media (max-width:560px){.top h1{font-size:14px}.top h1 small{display:none}.modes button{padding:7px 9px 5px;font-size:12px}.modes .lb{display:none}.top{gap:7px;padding:0 8px}}
+
+/* ---------- start gate ---------- */
+#gate{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 35%,#24406a,#081120 72%);overflow:hidden}
+#gate .crest{width:min(150px,34vw);filter:drop-shadow(0 0 30px rgba(217,192,138,.45));animation:float 4s ease-in-out infinite}
+#gate h2{margin:0;font:800 clamp(28px,6vw,54px)/1.05 var(--serif);color:var(--gold-l);text-shadow:0 4px 22px rgba(0,0,0,.6)}
+#gate .sub{font:700 clamp(24px,4.6vw,36px)/1 var(--hand);color:var(--ivory)}
+#gate .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.big{display:inline-flex;align-items:center;gap:10px;padding:16px 30px 13px;border-radius:999px;font:800 20px/1 var(--game);background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00;box-shadow:0 6px 0 #b8781a,0 12px 30px rgba(242,181,75,.35);text-decoration:none;animation:pulse 1.8s ease-in-out infinite}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #b8781a}
+.ghost{display:inline-flex;align-items:center;gap:8px;padding:13px 22px 11px;border-radius:999px;font:800 16px/1 var(--game);border:1px solid var(--gold-l);background:rgba(255,255,255,.06);color:var(--ivory);text-decoration:none}
+.ghost:hover{background:rgba(255,255,255,.12)}
+#gate .tip{font:600 13px/1.4 var(--sans);color:rgba(247,243,233,.7)}
+#gate .dust i,#stage .dust i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--gold-l);opacity:0;animation:rise linear infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes rise{10%{opacity:.7}90%{opacity:.5}100%{transform:translate(var(--dx,20px),-110vh);opacity:0}}
+
+/* ---------- pupil stage ---------- */
+#stage{position:relative;height:clamp(560px,calc(100vh - var(--rk-hb,0px) - 56px),980px);overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none;
+  background:
+   radial-gradient(ellipse 70% 55% at 50% 30%,rgba(217,192,138,.16),transparent 70%),
+   linear-gradient(180deg,#1c355b 0%,#132644 58%,#2b1d17 58.2%,#1d130e 100%)}
+#stage::before{content:"";position:absolute;inset:58% 0 0 0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 120px),linear-gradient(180deg,rgba(182,154,101,.35),transparent 4px);z-index:-1}
+#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55));pointer-events:none;z-index:6}
+.win{position:absolute;top:7%;width:15%;max-width:170px;aspect-ratio:.62;border:5px solid #5b4527;border-radius:999px 999px 6px 6px;background:linear-gradient(180deg,#f7c97a 0%,#d98a5b 45%,#3a3f6b 100%);box-shadow:0 0 60px rgba(247,201,122,.35),inset 0 0 0 3px rgba(217,192,138,.6);opacity:.55;z-index:-1}
+.win::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 47%,#5b4527 47% 53%,transparent 53%),linear-gradient(0deg,transparent 47%,#5b4527 47% 53%,transparent 53%)}
+.win.a{left:4%}.win.b{right:4%}
+.dust{position:absolute;inset:0;pointer-events:none;z-index:0}
+
+.hud{position:absolute;top:10px;left:0;right:0;z-index:8;display:flex;justify-content:center;gap:6px;padding:0 10px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 12px 4px;border-radius:999px;font:800 12px/1 var(--game);background:rgba(11,22,40,.72);border:1px solid rgba(217,192,138,.35);color:rgba(247,243,233,.7);transition:all .3s}
+.pill b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.1);font-size:11px}
+.pill.done b{background:var(--green);color:#fff}
+.pill.on{color:var(--navy2);background:linear-gradient(180deg,#ffe3a1,var(--gold));border-color:transparent;box-shadow:0 0 18px rgba(255,227,161,.55)}
+.pill.on b{background:var(--navy);color:var(--gold-l)}
+@media (max-width:700px){.pill span{display:none}.pill{padding:5px 8px 4px}}
+
+#arena{position:absolute;top:54px;bottom:calc(var(--dlgH) + 14px);left:10px;right:10px;z-index:4;display:flex;align-items:center;justify-content:center}
+.wide #arena{left:calc(var(--sprW) + 24px);right:calc(var(--sprW) + 24px)}
+
+/* sprites (desktop) */
+.spr{position:absolute;bottom:calc(var(--dlgH) - 40px);width:var(--sprW);aspect-ratio:3/4;z-index:5;display:none;transition:filter .35s,opacity .35s,transform .35s}
+.wide .spr{display:block}
+.spr.L{left:14px}.spr.R{right:14px}
+.spr .fr{position:absolute;inset:0;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);background:var(--gold-l);padding:5px}
+.spr .fr img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);display:block}
+.spr.R .fr,.spr.R .fr img{clip-path:polygon(0 0,93% 0,100% 100%,7% 100%)}
+.spr.empty{opacity:0;transform:translateY(30px)}
+.spr.dim{filter:brightness(.42) saturate(.6);transform:scale(.94)}
+.spr .tag{position:absolute;left:50%;top:-14px;transform:translateX(-50%) skewX(-12deg);padding:5px 16px 3px;background:var(--navy2);border:2px solid var(--gold-l);font:800 15px/1 var(--serif);color:var(--gold-l);white-space:nowrap}
+.emote{position:absolute;top:-6px;right:4%;font-size:42px;line-height:1;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));z-index:2}
+
+/* dialogue */
+#dlg{position:absolute;left:10px;right:10px;bottom:10px;min-height:calc(var(--dlgH) - 20px);z-index:7;display:flex;gap:12px;align-items:stretch;padding:16px 18px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(23,43,73,.96),rgba(11,22,40,.97));border:2px solid var(--gold-l);box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 0 4px rgba(11,22,40,.9),inset 0 0 0 5px rgba(217,192,138,.3);cursor:pointer}
+.wide #dlg{left:calc(var(--sprW) * .55);right:calc(var(--sprW) * .55)}
+#dlg .face{flex:0 0 78px;height:100px;margin-top:-34px;border:3px solid var(--gold-l);border-radius:12px;overflow:hidden;background:var(--beige);box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .3s}
+#dlg .face img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.wide #dlg .face{display:none}
+#dlg .face.none{visibility:hidden;flex-basis:0;margin:0;border:0}
+#dlg .bodyx{flex:1;min-width:0}
+#dlg .nm{position:absolute;top:-16px;left:110px;padding:4px 16px 2px;transform:skewX(-12deg);background:linear-gradient(180deg,#ffe3a1,var(--gold));color:var(--navy2);font:800 15px/1.2 var(--serif);box-shadow:0 3px 0 #7d6537}
+.wide #dlg .nm{left:22px}
+#dlg .nm:empty{display:none}
+#dlg .tx{margin:4px 0 0;font:700 clamp(16px,2.1vw,21px)/1.38 var(--game);color:var(--ivory)}
+#dlg .tx.sys{color:var(--gold-l)}
+#dlg .nx{position:absolute;right:16px;bottom:8px;font-size:18px;color:var(--gold-l);animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+#skip{position:absolute;right:12px;top:52px;z-index:9;padding:6px 12px 4px;border-radius:999px;font:800 12px/1 var(--game);background:rgba(11,22,40,.7);border:1px solid rgba(217,192,138,.35);color:rgba(247,243,233,.8)}
+@media (max-width:560px){#dlg{padding:14px 12px 12px;gap:10px}#dlg .face{flex-basis:64px;height:84px;margin-top:-30px}#dlg .nm{left:88px;font-size:13px}}
+
+/* fx */
+#fx{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+.band{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:18px 20px;text-align:center;background:linear-gradient(90deg,transparent,rgba(11,22,40,.96) 15%,rgba(11,22,40,.96) 85%,transparent);border-top:2px solid var(--gold-l);border-bottom:2px solid var(--gold-l)}
+.band small{display:block;font:800 14px/1 var(--game);color:var(--gold-l)}
+.band b{display:block;margin-top:8px;font:800 clamp(24px,5vw,46px)/1.05 var(--serif);color:var(--ivory)}
+.dbt{position:absolute;left:-10%;right:-10%;height:30%;display:flex;align-items:center;justify-content:center;font:400 clamp(40px,10vw,110px)/1 var(--impact);color:#fff;white-space:nowrap}
+.dbt.a{top:22%;background:var(--red);transform:rotate(-7deg)}
+.dbt.b{top:50%;background:var(--navy2);color:var(--gold-l);transform:rotate(-7deg);border-top:4px solid var(--gold-l);border-bottom:4px solid var(--gold-l)}
+.slam{position:absolute;left:50%;top:45%;font:400 clamp(54px,13vw,150px)/1 var(--impact);color:var(--gold-l);-webkit-text-stroke:3px var(--red);text-shadow:0 0 30px rgba(200,55,45,.8),6px 6px 0 var(--navy2);white-space:nowrap;transform:translate(-50%,-50%) rotate(-8deg)}
+.crack{position:absolute;inset:0;width:100%;height:100%}
+.shard{position:absolute;width:30px;height:30px;background:rgba(247,243,233,.85);clip-path:polygon(50% 0,100% 80%,0 100%)}
+.confetti{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
+
+
+/* ---------- the cinema ---------- */
+#stage{background:
+  radial-gradient(ellipse 50% 30% at 50% 8%,rgba(255,214,120,.22),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 3px,transparent 3px 90px),
+  linear-gradient(180deg,#2a0f18 0%,#4a1424 58%,#3a0d18 58.3%,#24080f 100%)}
+#stage::before{inset:58% 0 0 0;background:radial-gradient(circle at 20% 30%,rgba(255,214,120,.12) 2px,transparent 3px) 0 0/34px 34px,radial-gradient(circle at 70% 70%,rgba(255,214,120,.1) 2px,transparent 3px) 0 0/34px 34px}
+.velvet{position:absolute;top:0;bottom:0;width:9%;z-index:1;background:repeating-linear-gradient(90deg,#7a1628 0 14px,#5c0f1d 14px 28px);box-shadow:inset 0 0 30px rgba(0,0,0,.6)}
+.velvet.a{left:0;border-right:4px solid var(--gold)}.velvet.b{right:0;border-left:4px solid var(--gold)}
+.bulbs{position:absolute;left:9%;right:9%;top:0;height:14px;z-index:1;background:radial-gradient(circle,#ffe3a1 3px,transparent 4px) 0 50%/26px 14px;animation:bulbs 1s steps(2) infinite;opacity:.8}
+@keyframes bulbs{50%{background-position:13px 50%}}
+#curtain{position:absolute;inset:0;z-index:30;display:flex;pointer-events:none}
+#curtain i{flex:1;background:repeating-linear-gradient(90deg,#8c1a2e 0 22px,#6a1222 22px 44px);box-shadow:inset 0 -30px 40px rgba(0,0,0,.5)}
+#curtain b{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);padding:14px 26px;background:var(--navy2);border:3px solid var(--gold-l);font:400 clamp(24px,5vw,44px)/1.05 var(--impact);color:var(--gold-l);text-align:center;white-space:nowrap;letter-spacing:1px}
+#curtain b small{display:block;font:700 clamp(12px,2vw,16px)/1.3 var(--game);color:var(--ivory);letter-spacing:0}
+/* visual-novel characters: big, cut-out, standing in the room */
+.spr{display:block!important;width:31%;height:min(82%,700px);aspect-ratio:auto;bottom:calc(var(--dlgH) - 90px)}
+.spr.L{left:4%}.spr.R{right:4%}
+.spr .fr{clip-path:none!important;background:none!important;padding:0!important}
+.spr .fr img{clip-path:none!important;object-fit:contain!important;object-position:50% 100%!important;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.spr .tag{display:none}
+.spr.dim{filter:brightness(.45) saturate(.7);transform:scale(.96)}
+#dlg .face{display:none!important}
+.wide #dlg{left:7%;right:7%}
+#dlg .nm{left:22px!important}
+#dlg{background:linear-gradient(180deg,rgba(20,8,14,.95),rgba(10,4,8,.97));border-color:var(--gold-l)}
+#dlg::before{content:"";position:absolute;left:10px;right:10px;top:6px;height:6px;background:radial-gradient(circle,rgba(217,192,138,.5) 2px,transparent 3px) 0 0/14px 6px}
+.cc-off .tx.vo{color:var(--gold-l)!important;letter-spacing:3px}
+#arena{z-index:6}
+.wide #arena{left:21%;right:21%}
+@media (max-width:899px){.spr{width:48%;height:46%;bottom:calc(var(--dlgH) - 40px)}.spr.L{left:-2%}.spr.R{right:-2%}.velvet{width:5%}}
+.focus .spr:not(.empty){opacity:.12;transition:opacity .3s}
+@media (min-width:900px){.focus .spr:not(.empty){opacity:1}}
+/* tool buttons: CC, History, Catch */
+.tools{position:absolute;right:12px;top:52px;z-index:9;display:flex;gap:6px}
+.tools button{padding:7px 11px 5px;border-radius:999px;font:800 12px/1 var(--game);background:rgba(11,22,40,.75);border:1px solid rgba(217,192,138,.45);color:var(--ivory)}
+.tools button[aria-pressed="true"]{background:var(--gold);color:var(--navy2)}
+#skip{top:auto;bottom:calc(var(--dlgH) + 18px);right:12px}
+#catch{position:absolute;right:max(12px,3%);bottom:calc(var(--dlgH) + 20px);z-index:12;display:none;width:clamp(84px,12vw,110px);aspect-ratio:1;border-radius:50%;font-size:clamp(40px,6vw,54px);background:radial-gradient(circle at 35% 30%,#fff7d6,#f2b54b 60%,#b8781a);box-shadow:0 6px 0 #7d4c0c,0 0 30px rgba(242,181,75,.6);animation:pulse 1.4s infinite}
+#catch.on{display:block}
+#catch small{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font:800 12px/1 var(--game);color:var(--gold-l)}
+#catchCnt{position:absolute;right:max(12px,3%);bottom:calc(var(--dlgH) + 140px);z-index:12;display:none;padding:6px 12px 4px;border-radius:999px;background:rgba(11,22,40,.85);border:1px solid var(--gold);font:800 14px/1 var(--game);color:var(--gold-l)}
+#catchCnt.on{display:block}
+.pop{position:absolute;z-index:40;font:400 clamp(26px,5vw,40px)/1 var(--impact);pointer-events:none;text-shadow:3px 3px 0 var(--navy2)}
+/* the big screen */
+.screen{position:relative;width:var(--sw,640px);aspect-ratio:16/9;border-radius:6px;background:#000;box-shadow:0 0 0 6px #1a0a10,0 0 0 10px var(--gold),0 0 50px rgba(255,214,120,.35)}
+.screen video{width:100%;height:100%;display:block;border-radius:4px;background:#000}
+.screen .play{position:absolute;inset:0;display:grid;place-items:center;font:800 22px/1 var(--game);color:#fff;background:rgba(0,0,0,.5)}
+.screen .play b{padding:16px 26px 13px;border-radius:999px;background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00}
+.screen .ttl{position:absolute;left:0;right:0;top:-34px;text-align:center;font:400 clamp(16px,2.4vw,22px)/1 var(--impact);color:var(--gold-l);letter-spacing:1px}
+.screen .sk{position:absolute;right:8px;bottom:8px;padding:6px 10px 4px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:800 12px/1 var(--game)}
+.titlecard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;color:var(--gold-l);text-align:center;padding:16px;background:radial-gradient(ellipse at center,#2a1420,#050203)}
+.titlecard b{font:400 clamp(30px,6vw,60px)/1 var(--impact);letter-spacing:2px}
+.titlecard em{font:700 clamp(16px,2.4vw,22px)/1.2 var(--game);font-style:normal;color:var(--ivory)}
+.card2{position:relative;width:min(620px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:16px;background:var(--ivory);color:var(--navy2);box-shadow:0 0 0 4px var(--gold),0 0 0 8px #1a0a10,0 18px 40px rgba(0,0,0,.55)}
+.card2 h3{margin:0 0 8px;font:800 clamp(18px,2.6vw,24px)/1.15 var(--serif);color:var(--navy)}
+.hint2{min-height:20px;margin-top:8px;font:700 14px/1.3 var(--game);color:#8a6a2c}
+.qtext{font:800 clamp(18px,2.6vw,23px)/1.3 var(--game);margin:4px 0 10px}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qbtn{min-height:52px;padding:0 18px;border-radius:12px;border:3px solid var(--navy);background:#fff;color:var(--navy2);font:800 clamp(16px,2.2vw,19px)/1.1 var(--game);box-shadow:0 4px 0 var(--navy)}
+.qbtn:hover{background:var(--gold-l)}.qbtn.ok{background:#bdf0c8}.qbtn.no{background:#ffd0c4;animation:shake .35s}
+.lbtn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px 7px;border-radius:999px;background:var(--navy);color:var(--gold-l);font:800 15px/1 var(--game)}
+/* ticket */
+.ticket{position:relative;display:flex;width:min(480px,100%);border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#ffe7a8,#e9b949);color:#3b1d00;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.ticket .stub{width:86px;display:grid;place-items:center;border-right:3px dashed #8a5a12;font:400 22px/1 var(--impact);writing-mode:vertical-rl;transform:rotate(180deg)}
+.ticket .body{flex:1;padding:14px}
+.ticket b{display:block;font:400 22px/1 var(--impact);letter-spacing:1px}
+.ticket input{width:100%;min-height:48px;margin-top:8px;padding:0 12px;border-radius:10px;border:3px solid #8a5a12;font:700 19px/1 var(--game);color:#3b1d00;background:#fffaf0}
+.okb{margin-top:8px;min-height:46px;padding:0 20px;border-radius:10px;background:var(--navy);color:var(--gold-l);font:800 17px/1 var(--game)}
+/* trailer posters */
+.posters{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(620px,100%)}
+.poster{min-height:150px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;color:#fff;text-align:center;box-shadow:0 0 0 4px var(--gold),0 10px 20px rgba(0,0,0,.5);transition:transform .15s}
+.poster.a{background:linear-gradient(160deg,#1f7a4c,#0d3a24)}.poster.y{background:linear-gradient(160deg,#a8571c,#4a2208)}
+.poster b{font:400 clamp(28px,5vw,44px)/1 var(--impact);letter-spacing:2px}
+.poster i{font-style:normal;font-size:clamp(28px,5vw,40px)}
+.poster small{font:700 clamp(12px,1.7vw,15px)/1.3 var(--game)}
+.poster:hover{transform:translateY(-4px)}.poster.good{box-shadow:0 0 0 6px #7ff0b0,0 0 30px #7ff0b0}.poster.bad{animation:shake .35s}
+.sticker{margin:0 auto 12px;width:fit-content;max-width:100%;padding:12px 18px 10px;border-radius:10px;background:var(--ivory);color:var(--navy2);font:800 clamp(18px,2.8vw,24px)/1.2 var(--game);box-shadow:0 6px 0 var(--gold);transform:rotate(-2deg)}
+/* to-do list */
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.todo li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#fff;border:2px solid #e3d6b8;font:800 clamp(15px,2vw,18px)/1.2 var(--game)}
+.todo li span{flex:1}
+.todo .tg{display:flex;gap:4px}
+.todo .tg button{min-width:52px;min-height:40px;border-radius:10px;border:2px solid var(--navy);background:#fff;font:800 14px/1 var(--game);color:var(--navy2)}
+.todo .tg button[aria-pressed="true"]{background:var(--navy);color:var(--gold-l)}
+.todo li.ok{border-color:#4cc38a;background:#effcf3}.todo li.no{border-color:#e0614f;background:#fff1ee}
+/* interrogation */
+.interro{position:absolute;inset:0;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,220,.25),transparent 45%),radial-gradient(ellipse at 50% 60%,#1a1a24,#050508 80%);display:flex;align-items:center;justify-content:center;padding:12px}
+.interro::before{content:"";position:absolute;left:50%;top:0;width:3px;height:22%;background:#666}
+/* results */
+.res{width:min(640px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:16px;background:rgba(8,4,8,.95);box-shadow:0 0 0 3px var(--gold);text-align:center}
+.res h3{margin:0;font:800 clamp(22px,4vw,34px)/1.1 var(--serif);color:var(--gold-l)}
+.stars{font-size:clamp(32px,6vw,46px);letter-spacing:4px}
+.stars span{display:inline-block;filter:grayscale(1) brightness(.4)}.stars span.on{filter:none}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.kpi{min-width:92px;padding:9px 10px 7px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(217,192,138,.4)}
+.kpi b{display:block;font:800 22px/1 var(--game);color:var(--ivory)}
+.kpi small{font:700 11.5px/1.2 var(--sans);color:var(--gold-l)}
+.mist{width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.mist h4{margin:0 0 6px;font:800 15px/1.2 var(--game);color:var(--gold-l)}
+.mist li{font:600 14px/1.45 var(--sans);color:var(--ivory)}
+.mist li b{color:#7ff0b0}
+.res .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* history */
+#hist{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,6,.85)}
+#hist .in{width:min(560px,100%);max-height:80%;overflow:auto;padding:18px;border-radius:16px;background:#1a0a10;border:2px solid var(--gold-l);color:var(--ivory)}
+#hist h3{margin:0 0 10px;font:800 20px/1.2 var(--serif);color:var(--gold-l)}
+#hist p{margin:0 0 8px;font:600 15px/1.4 var(--game)}
+#hist p b{color:var(--gold-l)}
+/* ---------- teacher mode ---------- */
+#teacher{max-width:1060px;margin:0 auto;padding:26px 16px 10px}
+.thead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.thead h2{margin:0;font:800 clamp(24px,4vw,36px)/1.1 var(--serif);color:var(--gold-l)}
+.thead p{margin:4px 0 0;color:rgba(247,243,233,.75);font-size:15px}
+.cabinet{padding:16px;border-radius:16px;background:linear-gradient(180deg,#2a3f5f,#1b2c46);border:2px solid #0b1628;box-shadow:inset 0 0 0 3px rgba(217,192,138,.25),0 20px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
+.drawer{border-radius:10px;background:linear-gradient(180deg,#3b5479,#2b4163);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 5px 0 #13223a;overflow:hidden;transition:transform .35s}
+.drawer.open{transform:translateY(-2px) scale(1.01)}
+.dfront{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left}
+.dfront .lab{flex:1;display:flex;align-items:center;gap:12px;padding:8px 14px 6px;border-radius:6px;background:var(--ivory);color:var(--navy2);box-shadow:inset 0 0 0 2px var(--gold);font:800 clamp(15px,2.2vw,19px)/1.1 var(--game)}
+.dfront .lab i{font-style:normal;font-size:24px}
+.dfront .lab small{margin-left:auto;font:600 12px/1.2 var(--sans);color:var(--gold);text-align:right}
+.dfront .hd{width:64px;height:14px;border-radius:999px;background:linear-gradient(180deg,#f0d9a4,#8f7546);box-shadow:0 3px 0 #5c4a29}
+.dbody{display:none;margin:0 12px 14px;padding:20px;border-radius:4px 14px 14px 14px;background:var(--ivory);color:var(--navy2);box-shadow:inset 0 0 0 1px rgba(182,154,101,.6);font-size:15px;line-height:1.55}
+.drawer.open .dbody{display:block;animation:folder .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes folder{from{opacity:0;transform:translateY(-14px) scaleY(.92)}}
+.dbody h4{margin:0 0 10px;font:800 19px/1.2 var(--serif);color:var(--navy)}
+.dbody .src{margin-top:12px;font-size:12px;color:#6b5a3a}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tile{padding:12px 14px;border-radius:10px;background:#fff;border:1px solid #e3d6b8;border-left:5px solid var(--gold)}
+.tile small{display:block;font:700 11px/1.2 var(--sans);color:#8a7444;text-transform:uppercase}
+.tile b{display:block;margin-top:4px;font:800 16px/1.3 var(--game);color:var(--navy2)}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.lcard{border-radius:12px;overflow:hidden;border:1px solid #e3d6b8;background:#fff}
+.lcard header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:var(--ivory);font:800 16px/1.2 var(--game)}
+.lcard header i{font-style:normal;font-size:22px}
+.lcard header small{margin-left:auto;font:600 12px/1.2 var(--sans);color:var(--gold-l);text-align:right}
+.lcard dl{margin:0;padding:10px 14px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.lcard dt{font:800 12px/1.4 var(--sans);color:#8a7444}
+.lcard dd{margin:0}
+.lcard dd b{color:var(--navy)}
+.strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.strat{padding:14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.strat h5{margin:0 0 4px;display:flex;align-items:center;gap:8px;font:800 16px/1.2 var(--game);color:var(--navy)}
+.strat h5 i{font-style:normal;font-size:22px}
+.strat p{margin:0 0 8px;font-size:14px}
+.where{display:flex;flex-wrap:wrap;gap:6px}
+.where span{padding:3px 9px 2px;border-radius:999px;background:var(--beige);font:700 12px/1.3 var(--sans);color:var(--navy)}
+.addie{display:grid;gap:10px}
+.ad{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start;padding:12px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.ad .L{width:62px;height:62px;border-radius:14px;display:grid;place-items:center;background:var(--navy);color:var(--gold-l);font:800 30px/1 var(--serif)}
+.ad h5{margin:0 0 4px;font:800 17px/1.2 var(--game);color:var(--navy)}
+.ad ul{margin:0;padding-left:18px;font-size:14px}
+.casper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media (max-width:760px){.casper{grid-template-columns:1fr}}
+.letters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.letters button{width:52px;height:52px;border-radius:12px;background:var(--navy);color:var(--gold-l);font:800 26px/1 var(--serif);box-shadow:0 4px 0 #0b1628;transition:transform .2s}
+.letters button[aria-pressed="true"]{background:linear-gradient(180deg,#ffe3a1,var(--gold));color:var(--navy2);transform:translateY(-3px)}
+.cdef{min-height:120px;padding:14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.cdef h5{margin:0 0 6px;font:800 18px/1.2 var(--game);color:var(--navy)}
+.cdef p{margin:0;font-size:14px}
+.xbtn{margin-top:10px;font-size:13px;color:#8a7444}
+.mini{position:relative;aspect-ratio:16/11;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#1c355b,#132644 60%,#2b1d17 60.3%,#1d130e);border:3px solid var(--navy);color:var(--ivory)}
+.mini>*{position:absolute}
+.mini .mtop{left:0;right:0;top:0;height:11%;display:flex;align-items:center;gap:6px;padding:0 3%;background:#0b1628;border-bottom:1px solid var(--gold);font:800 clamp(8px,1.2vw,12px)/1 var(--serif);color:var(--gold-l)}
+.mini .mtop img{height:70%}
+.mini .mtop .m2{margin-left:auto;padding:2px 6px;border-radius:999px;background:var(--gold);color:var(--navy2);font:800 9px/1.2 var(--game)}
+.mini .mpills{top:14%;left:28%;right:28%;height:7%;display:flex;gap:4%}
+.mini .mpills i{flex:1;border-radius:999px;background:rgba(255,255,255,.15)}
+.mini .mpills i:nth-child(2){background:var(--gold)}
+.mini .mbook{top:25%;left:32%;width:46%;height:38%;display:flex;border-radius:4px;overflow:hidden;box-shadow:0 6px 12px rgba(0,0,0,.4)}
+.mini .mbook div{flex:1;background:#f7f1e3;color:var(--navy);display:grid;place-items:center;font:800 clamp(7px,1.1vw,11px)/1.1 var(--serif);text-align:center}
+.mini .mbook div+div{border-left:1px solid #d9caa5}
+.mini .mspr{left:3%;bottom:20%;width:24%;aspect-ratio:3/4;border:2px solid var(--gold-l);overflow:hidden;background:var(--beige)}
+.mini .mspr img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.mini .mdlg{left:14%;right:14%;bottom:3%;height:22%;border-radius:8px;border:2px solid var(--gold-l);background:rgba(11,22,40,.95);padding:3% 3%;font:700 clamp(8px,1.2vw,12px)/1.3 var(--game)}
+.mini .mname{left:16%;bottom:23%;padding:1px 8px;background:var(--gold);color:var(--navy2);font:800 clamp(7px,1vw,10px)/1.3 var(--serif);transform:skewX(-12deg)}
+.mini .mnext{right:16%;bottom:6%;padding:3px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe3a1,#f2b54b);color:#3b1d00;font:800 clamp(7px,1vw,10px)/1.2 var(--game)}
+.mini .hl{outline:3px solid #ff4d6d;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,77,109,.25),0 0 24px rgba(255,77,109,.6);z-index:3;animation:xr 1s ease-in-out infinite}
+@keyframes xr{50%{outline-color:#ffd166}}
+.mini .xlab{z-index:4;padding:2px 7px;border-radius:6px;background:#ff4d6d;color:#fff;font:800 10px/1.3 var(--game);white-space:nowrap;pointer-events:none;transform:translateY(-100%)}
+.mini.xray{background:#0a1a2e;filter:none}
+.mini.xray::after{content:"X-RAY";position:absolute;right:6px;bottom:4px;font:400 10px/1 var(--impact);color:#ff4d6d;opacity:.8}
+
+/* ---------- footer nav ---------- */
+.foot{max-width:1060px;margin:0 auto;padding:22px 16px 34px}
+.bnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid rgba(217,192,138,.3)}
+.navb{display:inline-flex;align-items:center;gap:8px;padding:14px 20px 11px;border-radius:999px;border:1px solid var(--gold-l);background:rgba(255,255,255,.05);font:800 16px/1 var(--game);text-decoration:none;color:var(--ivory)}
+.navb.next{background:linear-gradient(180deg,#ffd27a,#f2a93b);color:#3b1d00;border-color:transparent;box-shadow:0 5px 0 #b86f12}
+.navb:hover{transform:translateY(-2px)}
+.places{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.places a{display:inline-flex;align-items:center;gap:6px;padding:8px 13px 6px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(217,192,138,.3);font:700 13px/1 var(--game);text-decoration:none;color:var(--ivory)}
+.places a.cur{background:var(--gold);color:var(--navy2)}
+.msg{width:100%;text-align:center;font:700 14px/1.3 var(--game);color:var(--gold-l);min-height:18px}
+#mapSheet{position:fixed;inset:0 0 var(--rk-hb,0px) 0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,10,18,.8)}
+#mapSheet .in{width:min(560px,100%);padding:22px;border-radius:18px;background:var(--navy);border:2px solid var(--gold-l);text-align:center}
+#mapSheet h3{margin:0 0 4px;font:800 22px/1.2 var(--serif);color:var(--gold-l)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* teacher dashboard tiles + boxes */
+.dashk{display:flex;gap:10px;flex-wrap:wrap}
+.dashk .kpi{min-width:120px;padding:10px 12px 8px;border-radius:12px;background:#fff;border:1px solid #e3d6b8}
+.dashk .kpi b{display:block;font:800 22px/1 var(--game);color:var(--navy)}
+.dashk .kpi small{font:700 12px/1.25 var(--sans);color:#8a7444}
+.rsec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:6px}
+.rbox{padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #e3d6b8;border-top:5px solid var(--gold)}
+.rbox h5{margin:0 0 6px;font:800 16px/1.2 var(--game);color:var(--navy)}
+.rbox ul{margin:0;padding-left:18px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img class="logo" data-src="logo" alt="">
+  <h1>SCREENING ROOM<small>Sub-topic 4.3 · Listening · already &amp; yet</small></h1>
+  <div class="sp"></div>
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" id="mPupil" aria-pressed="true">🧒 <span class="lb">Pupil</span></button>
+    <button type="button" id="mTeacher" aria-pressed="false">👩‍🏫 <span class="lb">Teacher</span></button>
+  </div>
+  <button class="ib" id="btnMap" type="button" aria-label="Go to another page">🗺️</button>
+  <button class="ib" id="btnMute" type="button" aria-label="Sound on or off" aria-pressed="false">🔊</button>
+</header>
+
+<main>
+<section id="pupil" aria-label="Pupil Mode: Naim's Cinema">
+  <div id="stage" class="cc-off">
+    <div class="velvet a" aria-hidden="true"></div><div class="velvet b" aria-hidden="true"></div><div class="bulbs" aria-hidden="true"></div>
+    <div class="dust" aria-hidden="true"></div>
+    <nav class="hud" id="hud" aria-label="Screenings"></nav>
+    <div class="tools"><button type="button" id="btnCC" aria-pressed="false" title="Subtitles">CC</button><button type="button" id="btnHist" title="History">📜 History</button></div>
+    <button id="skip" type="button">⏩ Skip talk</button>
+    <div id="arena"></div>
+    <div class="spr L empty" id="sprL"><div class="fr"><img alt=""></div><div class="tag"></div><div class="emote"></div></div>
+    <div class="spr R empty" id="sprR"><div class="fr"><img alt=""></div><div class="tag"></div><div class="emote"></div></div>
+    <button id="catch" type="button" aria-label="Catch it! Tap when you hear already or yet">🖐️<small>CATCH IT!</small></button>
+    <div id="catchCnt" aria-live="polite"></div>
+    <div id="dlg" role="button" tabindex="0" aria-label="Next line">
+      <div class="face none"><img alt=""></div>
+      <div class="nm"></div>
+      <div class="bodyx"><p class="tx" aria-live="polite"></p></div>
+      <div class="nx" aria-hidden="true">▼</div>
+    </div>
+    <div id="fx" aria-hidden="true"></div>
+    <div id="curtain" aria-hidden="true"><i></i><i></i><b>NAIM’S CINEMA<small>Case Files · Now Showing</small></b></div>
+  </div>
+</section>
+
+<section id="teacher" hidden aria-label="Teacher Mode">
+  <div class="thead">
+    <div style="flex:1;min-width:240px">
+      <h2>👩‍🏫 Sub-topic 4.3: Screening Room</h2>
+      <p>Listening · present perfect with <i>already</i> and <i>yet</i> · Pupil’s Book p. 52</p>
+    </div>
+    <button class="ghost" id="btnPreview" type="button">🧒 Try Pupil Mode</button>
+  </div>
+  <div class="cabinet" id="cabinet"></div>
+</section>
+
+<div class="foot">
+  <nav class="bnav" aria-label="Pages">
+    <a class="navb" id="navPrev" href="#">◀ Knowledge Hall</a>
+    <a class="navb next" id="navNext" href="#">Interview Chamber ▶</a>
+    <div class="msg" id="msg" role="status"></div>
+  </nav>
+  <div class="places" id="places"></div>
+</div>
+</main>
+
+<div id="mapSheet" hidden role="dialog" aria-modal="true" aria-labelledby="mapT">
+  <div class="in">
+    <h3 id="mapT">🗺️ Where to?</h3>
+    <div class="places" id="places2"></div>
+    <p style="margin:16px 0 0"><button class="ghost" id="mapClose" type="button">✕ Close</button></p>
+  </div>
+</div>
+<div id="hist" hidden role="dialog" aria-modal="true" aria-labelledby="hT"><div class="in"><h3 id="hT">📜 History</h3><div id="hBody"></div><p style="margin-top:12px"><button class="ghost" id="hClose" type="button">✕ Close</button></p></div></div>
+
+<audio id="mOffice" preload="auto" loop></audio><audio id="mDebate" preload="auto" loop></audio>
+
+<script src="../shared/rasikh.js"></script>
+<script>
+(function () {
+'use strict';
+/* =========================================================
+   A. SETTINGS
+   ========================================================= */
+const CONFIG = {
+  assets: {
+    logo: 'assets/logo.webp', cinema: 'assets/cinema.mp3', tense: 'assets/tense.mp3',
+    movie1: 'assets/movie1.mp4', movie2: 'assets/movie2.mp4', movie3: 'assets/movie3.mp4',
+    'arjuna-neutral': 'assets/arjuna-neutral.webp', 'arjuna-explain': 'assets/arjuna-explain.webp', 'arjuna-thinking': 'assets/arjuna-thinking.webp', 'arjuna-happy': 'assets/arjuna-happy.webp',
+    'naim-neutral': 'assets/naim-neutral.webp', 'naim-explain': 'assets/naim-explain.webp', 'naim-arguing': 'assets/naim-arguing.webp', 'naim-annoyed': 'assets/naim-annoyed.webp', 'naim-confident': 'assets/naim-confident.webp', 'naim-cheeky': 'assets/naim-cheeky.webp', 'naim-flustered': 'assets/naim-flustered.webp',
+    'uwais-neutral': 'assets/uwais-neutral.webp', 'uwais-shock': 'assets/uwais-shock.webp', 'uwais-embarrassed': 'assets/uwais-embarrassed.webp', 'uwais-happy': 'assets/uwais-happy.webp', 'uwais-excited': 'assets/uwais-excited.webp', 'uwais-crying': 'assets/uwais-crying.webp', 'uwais-proud': 'assets/uwais-proud.webp', 'uwais-wink': 'assets/uwais-wink.webp',
+    'chef-neutral': 'assets/chef-neutral.webp', 'chef-happy': 'assets/chef-happy.webp', 'chef-angry': 'assets/chef-angry.webp',
+    'pilot-neutral': 'assets/pilot-neutral.webp', 'pilot-happy': 'assets/pilot-happy.webp',
+    'v-iq-01': 'assets/voice/iq-01.mp3',
+    'v-iq-02': 'assets/voice/iq-02.mp3',
+    'v-iq-03': 'assets/voice/iq-03.mp3',
+    'v-iq-04': 'assets/voice/iq-04.mp3',
+    'v-iq-05': 'assets/voice/iq-05.mp3',
+    'v-m1-01': 'assets/voice/m1-01.mp3',
+    'v-m1-02': 'assets/voice/m1-02.mp3',
+    'v-m1-03': 'assets/voice/m1-03.mp3',
+    'v-m1-04': 'assets/voice/m1-04.mp3',
+    'v-m1-05': 'assets/voice/m1-05.mp3',
+    'v-m1-06': 'assets/voice/m1-06.mp3',
+    'v-m1-07': 'assets/voice/m1-07.mp3',
+    'v-m1-08': 'assets/voice/m1-08.mp3',
+    'v-m2-01': 'assets/voice/m2-01.mp3',
+    'v-m2-02': 'assets/voice/m2-02.mp3',
+    'v-m2-03': 'assets/voice/m2-03.mp3',
+    'v-m2-04': 'assets/voice/m2-04.mp3',
+    'v-m2-05': 'assets/voice/m2-05.mp3',
+    'v-m2-06': 'assets/voice/m2-06.mp3',
+    'v-m2-07': 'assets/voice/m2-07.mp3',
+    'v-m3-01': 'assets/voice/m3-01.mp3',
+    'v-m3-02': 'assets/voice/m3-02.mp3',
+    'v-m3-03': 'assets/voice/m3-03.mp3',
+    'v-m3-04': 'assets/voice/m3-04.mp3',
+    'v-m3-05': 'assets/voice/m3-05.mp3',
+    'v-m3-06': 'assets/voice/m3-06.mp3',
+    'v-m3-07': 'assets/voice/m3-07.mp3',
+    'v-td-01': 'assets/voice/td-01.mp3',
+    'v-td-02': 'assets/voice/td-02.mp3',
+    'v-td-03': 'assets/voice/td-03.mp3',
+    'v-td-04': 'assets/voice/td-04.mp3',
+    'v-td-05': 'assets/voice/td-05.mp3',
+    'v-td-06': 'assets/voice/td-06.mp3',
+  },
+  volume: .6
+};
+const CAST = {
+  arjuna: { name: 'ARJUNA', side: 'L', voice: [190, 'triangle', 2] },
+  naim:   { name: 'NAIM',   side: 'L', voice: [300, 'sawtooth', 2] },
+  uwais:  { name: 'UWAIS',  side: 'R', voice: [520, 'square', 3] },
+  chef:   { name: 'CHEF AINA', side: 'L', voice: [420, 'triangle', 3] },
+  pilot:  { name: 'CAPTAIN HARIS', side: 'L', voice: [160, 'triangle', 2] }
+};
+const EMOTE = { shock: '‼️', happy: '✨', embarrassed: '💦', excited: '⭐', annoyed: '💢', thinking: '💭', cheeky: '😉', confident: '✦', arguing: '❗', flustered: '😳', angry: '💢', crying: '💧', proud: '✨', wink: '😉', explain: '', neutral: '' };
+const CHAPTERS = [['Trailer', '🍿'], ['Movie 1', '🎒'], ['Movie 2', '🍳'], ['Movie 3', '✈️'], ['To-Do List', '📝'], ['Interrogation', '⚖️']];
+/* voiced lines: [file, who, emotion, text] */
+const MOVIES = [
+  { id: 'm1', title: 'UWAIS’S FIRST DAY', em: '🎒', video: 'movie1', cast: [['arjuna', 'neutral'], ['uwais', 'neutral']],
+    lines: [['m1-01', 'arjuna', 'explain', 'Uwais! The bus comes in ten minutes. Have you packed your bag yet?'], ['m1-02', 'uwais', 'excited', 'Yes! I’ve already packed my bag. Books, pencil case and my lucky spoon!'],
+      ['m1-03', 'arjuna', 'thinking', 'Your lucky spoon? Okay… Have you eaten breakfast yet?'], ['m1-04', 'uwais', 'happy', 'Not yet! I’m eating my toast right now.'],
+      ['m1-05', 'arjuna', 'neutral', 'Have you put on your shoes yet?'], ['m1-06', 'uwais', 'shock', 'Oh no. I haven’t put on my shoes yet!'],
+      ['m1-07', 'arjuna', 'neutral', 'Uwais… you’re wearing your slippers.'], ['m1-08', 'uwais', 'embarrassed', 'Don’t worry. I’ve already found my shoes. They were under the bed!']],
+    qs: [['What has Uwais already packed?', ['his bag', 'his shoes', 'his toast'], 0], ['Where were Uwais’s shoes?', ['in his bag', 'under the bed', 'at school'], 1]] },
+  { id: 'm2', title: 'CHEF AINA’S KITCHEN', em: '🍳', video: 'movie2', cast: [['chef', 'neutral'], ['uwais', 'neutral']],
+    lines: [['m2-01', 'chef', 'neutral', 'Uwais, the customers are hungry! Have you washed the rice yet?'], ['m2-02', 'uwais', 'excited', 'Yes, Chef! I’ve already washed the rice.'],
+      ['m2-03', 'chef', 'happy', 'Good. Have you chopped the onions yet?'], ['m2-04', 'uwais', 'crying', 'Not yet… They make me cry, Chef!'],
+      ['m2-05', 'chef', 'happy', 'Ha ha! I’ve already chopped them for you. Have you made the sambal yet?'], ['m2-06', 'uwais', 'embarrassed', 'I haven’t made it yet. But I’ve already tasted it. Twice!'],
+      ['m2-07', 'chef', 'angry', 'Uwais! The sambal is for the customers!']],
+    qs: [['What has Uwais already done?', ['made the sambal', 'washed the rice', 'chopped the onions'], 1], ['Who chopped the onions?', ['Chef Aina', 'Uwais', 'the customers'], 0]] },
+  { id: 'm3', title: 'THE PILOT’S DOUBLE', em: '✈️', video: 'movie3', cast: [['pilot', 'neutral'], ['naim', 'neutral']],
+    lines: [['m3-01', 'pilot', 'neutral', 'Welcome aboard, young man. Have we met before? You look very familiar.'], ['m3-02', 'naim', 'annoyed', 'Everyone says that. I’ve already heard it ten times today.'],
+      ['m3-03', 'pilot', 'happy', 'Ha! Well, I’ve already checked the engines. Have you fastened your seat belt yet?'], ['m3-04', 'naim', 'neutral', 'Yes, Captain. I’ve already fastened it.'],
+      ['m3-05', 'pilot', 'neutral', 'Great. The passengers haven’t boarded yet, so let’s check the cockpit together.'], ['m3-06', 'naim', 'cheeky', 'Okay then… (unbuckles seat belt) Come to think of it… you DO look like me. Yet… more cheerful?'],
+      ['m3-07', 'pilot', 'happy', 'Ha ha ha! Maybe you’ll be a pilot one day!']],
+    qs: [['What has Captain Haris already checked?', ['the passengers', 'the engines', 'the menu'], 1], ['Have the passengers boarded yet?', ['Yes, they have already boarded.', 'No, not yet.'], 1]] }
+];
+const TRAILER = [['I’ve already eaten my lunch.', 'a'], ['Have you finished your homework yet?', 'y'], ['Not yet!', 'y']];
+const TODO = { intro: ['td-01', 'uwais', 'neutral', 'Okay. My to-do list for the school trip tomorrow.'],
+  items: [['td-02', 'happy', 'I’ve already packed my water bottle.', 'Pack my water bottle', 'a'], ['td-03', 'embarrassed', 'I haven’t bought my snacks yet.', 'Buy snacks', 'y'],
+    ['td-04', 'excited', 'I’ve already charged my camera.', 'Charge my camera', 'a'], ['td-05', 'neutral', 'I haven’t asked my mum to sign the form yet.', 'Ask Mum to sign the form', 'y'],
+    ['td-06', 'proud', 'Look on the bright side. I’ve already ironed my uniform. Detectives must look sharp. You’re such an amazing, handsome, gorgeous, attractive, cute man, Uwais!', 'Iron my uniform', 'a']] };
+const INTERRO = [
+  ['iq-01', 'uwais', 'excited', 'I’ve already finished my homework!', 'Has Uwais finished his homework?', ['Yes, he has already finished it.', 'No, not yet.'], 0],
+  ['iq-02', 'arjuna', 'neutral', 'I haven’t watered the plants yet.', 'Has Arjuna watered the plants?', ['Yes, he has already watered them.', 'No, not yet.'], 1],
+  ['iq-03', 'chef', 'neutral', 'Have you washed your hands yet?', 'What is Chef Aina asking?', ['Are you hungry?', 'Have you washed your hands?', 'Where is the sink?'], 1],
+  ['iq-04', 'pilot', 'happy', 'The plane has already landed.', 'Has the plane landed?', ['Yes, it has already landed.', 'No, not yet.'], 0],
+  ['iq-05', 'naim', 'confident', 'I haven’t solved the case yet… but I’ve already found three clues.', 'How many clues has Naim found?', ['none', 'one', 'three'], 2]
+];
+const TARGET = /\b(already|yet)\b/i;
+
+/* =========================================================
+   B. HELPERS
+   ========================================================= */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const R = window.Rasikh || null;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const A = k => CONFIG.assets[k];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const anim = (el, k, o = {}) => (el && el.animate) ? el.animate(k, Object.assign({ fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)' }, o, RM ? { duration: 80, delay: 0 } : {})) : null;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const KEY = 'kolejRasikh.screening';
+const saved = store.get(KEY) || { done: [] };
+let TOK = 0;                                   // changes when a new chapter starts, so old chains stop
+const wait = ms => { const t = TOK; return new Promise(r => setTimeout(() => { if (t === TOK) r(); }, RM ? Math.min(ms, 80) : ms)); };
+const pupilName = () => saved.name || '';
+$$('[data-src]').forEach(el => { el.src = A(el.dataset.src); });
+Object.keys(CONFIG.assets).forEach(k => { if (/-/.test(k)) { const i = new Image(); i.src = A(k); } }); // preload sprites
+
+function dust(box, n) { for (let i = 0; i < n; i++) { const d = document.createElement('i'); d.style.left = Math.random() * 100 + '%'; d.style.animationDuration = 9 + Math.random() * 10 + 's'; d.style.animationDelay = -Math.random() * 15 + 's'; d.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); d.style.width = d.style.height = 2 + Math.random() * 3 + 'px'; box.appendChild(d); } }
+dust($('#stage .dust'), 18);
+
+/* =========================================================
+   C. SOUND — music loop + synthesised effects
+   ========================================================= */
+const TRACKS = { cinema: $('#mOffice'), tense: $('#mDebate') };
+Object.keys(TRACKS).forEach(k => { TRACKS[k].src = A(k); });
+const LV = (() => { try { const v = JSON.parse(localStorage.getItem('kolejRasikh.vol') || '{}'); return { m: typeof v.m === 'number' ? v.m : 1, v: typeof v.v === 'number' ? v.v : 1 }; } catch (e) { return { m: 1, v: 1 }; } })();
+const Sound = (() => {
+  let ctx = null, master, fx, mbus, muted = false, want = null, cur = null;
+  const T = {};                                   // per track: bytes, buf, gain, src, mode
+  Object.keys(TRACKS).forEach(k => { T[k] = { buf: null, gain: null, src: null, mode: 'none', bytes: null }; try { T[k].bytes = fetch(A(k)).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } catch (e) { T[k].bytes = Promise.resolve(null); } });
+  const FADE = 1.4, VOL = .85; let duckF = 1;
+  function ensure() { if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; } try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = CONFIG.volume; master.connect(ctx.destination); fx = ctx.createGain(); fx.gain.value = .7 * LV.v; fx.connect(master); mbus = ctx.createGain(); mbus.gain.value = LV.m; mbus.connect(master); Object.keys(T).forEach(k => { T[k].gain = ctx.createGain(); T[k].gain.gain.value = 0; T[k].gain.connect(mbus); }); } catch (e) { ctx = null; } }
+  async function decode(k) { const t = T[k]; if (t.buf || !ctx) return t.buf; const ab = await t.bytes; if (!ab) return null; t.buf = await new Promise(res => { try { const p = ctx.decodeAudioData(ab.slice(0), res, () => res(null)); if (p && p.catch) p.catch(() => res(null)); } catch (e) { res(null); } }); const b = t.buf; if (b) { const d = b.getChannelData(0), n = d.length; let a = 0, z = n - 1; while (a < n && Math.abs(d[a]) < .0008) a++; while (z > a && Math.abs(d[z]) < .0008) z--; b._ls = a / b.sampleRate; b._le = (z + 1) / b.sampleRate; } return b; }
+  /* element fallback: fade an <audio> volume with a timer */
+  function elFade(el, to, sec, then) { clearInterval(el._f); const from = el.volume, st = performance.now(); el._f = setInterval(() => { const p = Math.min(1, (performance.now() - st) / (sec * 1000)); el.volume = Math.max(0, Math.min(1, from + (to - from) * p)); if (p >= 1) { clearInterval(el._f); if (then) then(); } }, 50); }
+  function fadeOut(k) {
+    const t = T[k];
+    if (t.mode === 'buffer' && t.src) { const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + FADE); const s = t.src; t.src = null; t.mode = 'none'; setTimeout(() => { try { s.stop(); } catch (e) {} }, FADE * 1000 + 100); }
+    else if (t.mode === 'el') { const el = TRACKS[k]; t.mode = 'none'; elFade(el, 0, FADE, () => el.pause()); }
+  }
+  async function music(k) {
+    ensure(); want = k; if (cur === k) return; const old = cur; cur = k;
+    if (old) fadeOut(old);
+    const t = T[k];
+    const b = await Promise.race([decode(k), new Promise(r => setTimeout(() => r(null), 3000))]);
+    if (want !== k || t.mode !== 'none') return;
+    if (b && ctx) {
+      const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = b._ls; s.loopEnd = b._le; s.connect(t.gain); s.start(0, b._ls);
+      t.src = s; t.mode = 'buffer'; const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(0, now); g.linearRampToValueAtTime(VOL * duckF, now + FADE);
+    } else {
+      const el = TRACKS[k]; t.mode = 'el'; el.currentTime = 0; el.volume = 0; el.muted = muted; try { await el.play(); } catch (e) {} elFade(el, CONFIG.volume * VOL * duckF * LV.m, FADE);
+    }
+  }
+  function tone(f, t0, d, v, type = 'sine', g2) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (g2) o.frequency.exponentialRampToValueAtTime(g2, t0 + d); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g); g.connect(fx); o.start(t0); o.stop(t0 + d + .05); }
+  function noise(t0, d, v, f, type = 'bandpass', q = 1) { const n = Math.max(1, ctx.sampleRate * d | 0), b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.connect(fl); fl.connect(g); g.connect(fx); s.start(t0); }
+  const last = {};
+  function sfx(k, p = 0) {
+    ensure(); if (!ctx || muted) return; const t = ctx.currentTime + .01, now = performance.now();
+    if (k !== 'tick' && now - (last[k] || 0) < 45) return; last[k] = now;
+    switch (k) {
+      case 'bell': for (let i = 0; i < 16; i++) { tone(1320, t + i * .06, .07, .05, 'square'); tone(1760, t + i * .06 + .03, .05, .03, 'triangle'); } break;
+      case 'thud': tone(95, t, .35, .6, 'sine', 40); noise(t, .2, .5, 300, 'lowpass'); break;
+      case 'flip': noise(t, .14, .45, 2600, 'bandpass', 2); tone(500, t, .1, .04, 'sine', 820); break;
+      case 'paper': noise(t, .3, .3, 3200, 'highpass'); break;
+      case 'tick': tone(260 + p * 900, t, .05, .05, 'triangle'); break;
+      case 'burst': noise(t, .6, .5, 2500, 'highpass'); [523, 784, 1047, 1568].forEach((f, i) => tone(f, t + i * .04, .5, .07, 'triangle')); break;
+      case 'pin': tone(1900, t, .05, .08, 'square'); noise(t, .06, .4, 4200); break;
+      case 'stamp': tone(80, t, .35, .6, 'sine', 40); noise(t, .12, .55, 700, 'lowpass'); break;
+      case 'reload': noise(t, .05, .6, 2500, 'bandpass', 3); noise(t + .13, .06, .6, 1700, 'bandpass', 3); tone(220, t + .13, .05, .12, 'square'); break;
+      case 'bang': noise(t, .3, .95, 1400, 'lowpass'); tone(150, t, .25, .45, 'sine', 45); break;
+      case 'crack': for (let i = 0; i < 7; i++) noise(t + i * .035, .1, .45, 4500 + i * 600, 'highpass'); tone(90, t, .4, .4, 'sine', 40); break;
+      case 'ricochet': tone(2400, t, .35, .06, 'sine', 700); break;
+      case 'whoosh': noise(t, .45, .5, 900); break;
+      case 'chime': [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + i * .08, .6, .06)); break;
+      case 'yay': [784, 988, 1175, 1568].forEach((f, i) => tone(f, t + i * .07, .32, .08, 'square')); noise(t, .5, .15, 6000, 'highpass'); break;
+      case 'fanfare': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .11, i === 6 ? .9 : .2, .09, 'square')); break;
+      case 'no': tone(300, t, .15, .08, 'square', 200); tone(220, t + .12, .2, .08, 'square', 150); break;
+      case 'blip': tone(980, t, .06, .05, 'triangle'); break;
+      case 'pop': tone(600, t, .08, .08, 'sine', 1200); break;
+    }
+  }
+  function voice(who) { ensure(); if (!ctx || muted) return; const v = CAST[who] && CAST[who].voice; if (!v) return; const t = ctx.currentTime + .01; for (let i = 0; i < v[2]; i++) tone(v[0] * (1 + (Math.random() * .3 - .1)), t + i * .075, .065, .045, v[1]); }
+  function toggleMute() { muted = !muted; ensure(); if (master) master.gain.setTargetAtTime(muted ? 0 : CONFIG.volume, ctx.currentTime, .02); Object.values(TRACKS).forEach(el => { el.muted = muted; }); return muted; }
+  function duck(f) { duckF = f; if (!ctx || !cur) return; const t = T[cur]; if (t.mode === 'buffer') { const g = t.gain.gain, now = ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(VOL * f, now + .4); } else if (t.mode === 'el') elFade(TRACKS[cur], CONFIG.volume * VOL * f * LV.m, .4); }
+  function setVol() { if (ctx && mbus) { mbus.gain.setTargetAtTime(LV.m, ctx.currentTime, .05); fx.gain.setTargetAtTime(.7 * LV.v, ctx.currentTime, .05); } if (cur && T[cur].mode === 'el') { clearInterval(TRACKS[cur]._f); TRACKS[cur].volume = CONFIG.volume * VOL * duckF * LV.m; } }
+  function state() { return { cur, ctx: ctx && ctx.state, modes: Object.fromEntries(Object.keys(T).map(k => [k, T[k].mode])) }; }
+  return { ensure, music, state, duck, setVol, play: () => music(want || 'cinema'), sfx, voice, toggleMute, suspend() { if (ctx) ctx.suspend(); Object.values(TRACKS).forEach(el => { if (!el.paused) { el._wasOn = 1; el.pause(); } }); }, resume() { if (ctx) ctx.resume(); Object.values(TRACKS).forEach(el => { if (el._wasOn) { el._wasOn = 0; el.play().catch(() => {}); } }); } };
+})();
+document.addEventListener('visibilitychange', () => document.hidden ? Sound.suspend() : Sound.resume());
+(function volPanel() {
+  const b = $('#btnMute'); if (!b) return;
+  const css = document.createElement('style');
+  css.textContent = `#volP{position:fixed;z-index:9999;width:250px;padding:14px 16px 12px;border-radius:16px;background:#172B49;color:#F7F3E9;border:2px solid #B69A65;box-shadow:0 14px 40px rgba(0,0,0,.45);font:600 14px/1.3 system-ui,sans-serif}
+#volP[hidden]{display:none}#volP b{display:block;font-size:15px;margin-bottom:8px;color:#E9DFC9}
+#volP label{display:block;margin:8px 0 2px}#volP .rw{display:flex;align-items:center;gap:8px}#volP input{flex:1;accent-color:#B69A65;height:28px}
+#volP output{width:38px;text-align:right;font-variant-numeric:tabular-nums;color:#E9DFC9}
+#volP button{margin-top:10px;width:100%;padding:9px;border-radius:12px;border:1px solid #B69A65;background:rgba(255,255,255,.08);color:#F7F3E9;font:700 14px system-ui,sans-serif;cursor:pointer}
+#volP button[aria-pressed="true"]{background:#B69A65;color:#172B49}`;
+  document.head.appendChild(css);
+  const p = document.createElement('div'); p.id = 'volP'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Sound settings');
+  p.innerHTML = `<b>🔊 Sound</b><label for="vM">🎵 Music</label><div class="rw"><input type="range" id="vM" min="0" max="100" step="5"><output id="oM"></output></div>
+<label for="vV">🗣️ Voices &amp; sounds</label><div class="rw"><input type="range" id="vV" min="0" max="100" step="5"><output id="oV"></output></div>
+<button type="button" id="vMute" aria-pressed="false">🔇 Mute all</button>`;
+  document.body.appendChild(p);
+  const vM = p.querySelector('#vM'), vV = p.querySelector('#vV'), oM = p.querySelector('#oM'), oV = p.querySelector('#oV'), mu = p.querySelector('#vMute');
+  const show = () => { vM.value = Math.round(LV.m * 100); vV.value = Math.round(LV.v * 100); oM.textContent = vM.value + '%'; oV.textContent = vV.value + '%'; };
+  const save = () => { try { localStorage.setItem('kolejRasikh.vol', JSON.stringify(LV)); } catch (e) {} Sound.setVol(); dispatchEvent(new Event('rasikh:vol')); show(); };
+  vM.addEventListener('input', () => { LV.m = vM.value / 100; save(); });
+  vV.addEventListener('input', () => { LV.v = vV.value / 100; save(); });
+  vV.addEventListener('change', () => Sound.sfx('chime'));
+  mu.addEventListener('click', () => { const m = Sound.toggleMute(); b.textContent = m ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(m)); mu.setAttribute('aria-pressed', String(m)); mu.textContent = m ? '🔊 Sound on' : '🔇 Mute all'; dispatchEvent(new Event('rasikh:mute')); });
+  const place = () => { const r = b.getBoundingClientRect(); p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 8) + 'px'; p.style.left = Math.max(8, Math.min(innerWidth - 258, r.right - 250)) + 'px'; };
+  b.setAttribute('aria-label', 'Sound settings'); b.setAttribute('aria-haspopup', 'dialog');
+  b.addEventListener('click', e => { e.stopPropagation(); Sound.ensure(); p.hidden = !p.hidden; if (!p.hidden) { show(); place(); } });
+  document.addEventListener('pointerdown', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) p.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') p.hidden = true; });
+  addEventListener('resize', () => { if (!p.hidden) place(); });
+})();
+
+/* =========================================================
+   D. STAGE — layout, sprites, dialogue
+   ========================================================= */
+const stage = $('#stage'), arena = $('#arena'), fxL = $('#fx'), dlg = $('#dlg');
+const SL = { L: $('#sprL'), R: $('#sprR') }, onSide = { L: null, R: null };
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  stage.classList.toggle('wide', w >= 900 && h >= 600);
+  document.documentElement.style.setProperty('--dlgH', (w < 560 ? 124 : 150) + 'px');
+  sizeBook();
+}
+addEventListener('resize', layout); addEventListener('rasikh:fit', layout);
+
+function setSprite(side, who, emo) {
+  const el = SL[side], img = el.querySelector('img');
+  const src = A(who + '-' + emo) || A(who + '-neutral');
+  if (onSide[side] !== who) {
+    onSide[side] = who; el.querySelector('.tag').textContent = CAST[who].name; img.src = src;
+    el.classList.remove('empty');
+    anim(el, [{ transform: `translateX(${side === 'L' ? -60 : 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420 });
+  } else if (!img.src.endsWith(src.slice(-30))) {
+    img.src = src;
+    anim(img, [{ opacity: .4, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 220 });
+  }
+}
+function clearSprites() { ['L', 'R'].forEach(s => { onSide[s] = null; SL[s].classList.add('empty'); SL[s].classList.remove('dim'); }); }
+function emoteFx(side, emo) {
+  const el = SL[side], fr = el.querySelector('.fr'), face = dlg.querySelector('.face'), e = el.querySelector('.emote');
+  const targets = stage.classList.contains('wide') ? [fr] : [face];
+  const mv = {
+    shock: [{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(0)' }],
+    happy: [{ transform: 'translateY(0)' }, { transform: 'translateY(-16px)' }, { transform: 'translateY(0)' }],
+    excited: [{ transform: 'translateY(0)' }, { transform: 'translateY(-18px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }],
+    embarrassed: [{ transform: 'rotate(0)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(0)' }],
+    annoyed: [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }],
+    crying: [{ transform: 'translateY(0)' }, { transform: 'translateY(3px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(3px)' }, { transform: 'translateY(0)' }],
+    proud: [{ transform: 'scale(1)' }, { transform: 'scale(1.06) translateY(-12px)' }, { transform: 'scale(1)' }],
+    wink: [{ transform: 'rotate(0)' }, { transform: 'rotate(-2deg) translateY(-6px)' }, { transform: 'rotate(0)' }],
+    arguing: [{ transform: 'scale(1)' }, { transform: 'scale(1.08) translateX(' + (side === 'L' ? 14 : -14) + 'px)' }, { transform: 'scale(1)' }]
+  }[emo] || [{ transform: 'translateY(0)' }, { transform: 'translateY(-5px)' }, { transform: 'translateY(0)' }];
+  targets.forEach(t => anim(t, mv, { duration: emo === 'shock' ? 380 : 480, fill: 'none' }));
+  const ic = EMOTE[emo];
+  if (ic && stage.classList.contains('wide')) { e.textContent = ic; anim(e, [{ opacity: 0, transform: 'scale(.3) translateY(10px)' }, { opacity: 1, transform: 'scale(1.2)', offset: .3 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1) translateY(-10px)' }], { duration: 1400 }); }
+  if (emo === 'crying' || emo === 'proud') { const r = fr.getBoundingClientRect(), sr = stage.getBoundingClientRect(); if (r.width) for (let i = 0; i < (emo === 'crying' ? 10 : 12); i++) { const d = document.createElement('div'); d.textContent = emo === 'crying' ? '💧' : (i % 2 ? '✨' : '⭐'); d.style.cssText = 'position:absolute;pointer-events:none;font-size:' + (14 + Math.random() * 14) + 'px;left:' + (r.left - sr.left + r.width * (emo === 'crying' ? .3 + Math.random() * .4 : Math.random())) + 'px;top:' + (r.top - sr.top + r.height * (emo === 'crying' ? .22 : .1 + Math.random() * .4)) + 'px'; fxL.appendChild(d); anim(d, emo === 'crying' ? [{ transform: 'translateY(0)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translateY(' + (60 + Math.random() * 80) + 'px)', opacity: 0 }] : [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: .4 }, { transform: 'scale(.6) translateY(-30px)', opacity: 0 }], { duration: 1200 + Math.random() * 600, delay: i * 90 }); setTimeout(() => d.remove(), 2400); } }
+  if (emo === 'shock') { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+}
+
+let advance = null, skipping = false;
+function showLine(who, emo, text) {
+  const tx = dlg.querySelector('.tx'), nm = dlg.querySelector('.nm'), face = dlg.querySelector('.face');
+  text = text.replace('{name}', pupilName() || 'new student');
+  if (who && CAST[who]) {
+    let side = onSide.L === who ? 'L' : onSide.R === who ? 'R' : CAST[who].side;
+    setSprite(side, who, emo);
+    ['L', 'R'].forEach(s => SL[s].classList.toggle('dim', s !== side && !!onSide[s]));
+    nm.textContent = CAST[who].name; face.classList.remove('none'); face.querySelector('img').src = A(who + '-' + emo) || A(who + '-neutral');
+    tx.classList.remove('sys'); emoteFx(side, emo); Sound.voice(who);
+  } else { nm.textContent = ''; face.classList.add('none'); tx.classList.add('sys'); ['L', 'R'].forEach(s => SL[s].classList.toggle('dim', !!onSide[s])); }
+  tx.innerHTML = esc(text).replace(/\[\[(.+?)\]\]/g, '<b class="gw">$1</b>'); delete tx.dataset.full; tx.classList.remove('vo');
+  anim(tx, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260 });
+}
+/* say(): show a line and wait for a tap (or auto time) */
+function say(who, emo, text, auto) {
+  const t = TOK;
+  showLine(who, emo, text);
+  dlg.querySelector('.nx').style.visibility = auto ? 'hidden' : 'visible';
+  return new Promise(res => {
+    const done = () => { if (t !== TOK) return; advance = null; res(); };
+    advance = done;
+    if (skipping) setTimeout(done, 40);
+    else if (auto) setTimeout(() => { if (advance === done) done(); }, auto);
+  });
+}
+async function talk(lines) { for (const l of lines) await say(l[0], l[1], l[2]); }
+/* prompt(): an instruction line while the pupil plays (no tap needed) */
+function prompt(who, emo, text) { skipping = false; $('#skip').hidden = true; showLine(who, emo, text); dlg.querySelector('.nx').style.visibility = 'hidden'; advance = null; }
+function nextLine() { if (advance) { Sound.sfx('blip'); advance(); } }
+dlg.addEventListener('click', nextLine);
+dlg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextLine(); } });
+$('#skip').addEventListener('click', e => { e.stopPropagation(); skipping = true; if (advance) advance(); });
+function talking(on) { $('#skip').hidden = !on; if (!on) skipping = false; }
+
+/* fx helpers */
+function flash(o = .9, d = 380) { const f = document.createElement('div'); f.className = 'flash'; fxL.appendChild(f); const a = anim(f, [{ opacity: o }, { opacity: 0 }], { duration: d }); if (a) a.onfinish = () => f.remove(); else f.remove(); }
+async function bandTitle(small, big, ms = 1500) {
+  Sound.sfx('whoosh');
+  const b = document.createElement('div'); b.className = 'band'; b.innerHTML = `<small>${esc(small)}</small><b>${esc(big)}</b>`; fxL.appendChild(b);
+  anim(b, [{ transform: 'translate(-110%,-50%)' }, { transform: 'translate(0,-50%)', offset: .18 }, { transform: 'translate(0,-50%)', offset: .82 }, { transform: 'translate(110%,-50%)' }], { duration: ms, easing: 'ease-in-out' });
+  await new Promise(r => setTimeout(r, RM ? 300 : ms)); b.remove();
+}
+function burstAt(box, x, y, color, n = 14) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'); s.className = 'spark'; s.style.setProperty('--c', color); s.style.left = x + 'px'; s.style.top = y + 'px'; box.appendChild(s);
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 90;
+    const an = anim(s, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.1,.7,.3,1)' });
+    if (an) an.onfinish = () => s.remove(); else s.remove();
+  }
+}
+function confetti(n = 60) {
+  const cols = ['#ffe3a1', '#B69A65', '#c8372d', '#F7F3E9', '#5b8cff', '#3fb58a'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'confetti'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length]; fxL.appendChild(c);
+    const an = anim(c, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translate(${Math.random() * 120 - 60}px, ${stage.clientHeight + 40}px) rotate(${Math.random() * 900}deg)` }], { duration: 1800 + Math.random() * 1600, delay: Math.random() * 500, easing: 'cubic-bezier(.3,.2,.6,1)' });
+    if (an) an.onfinish = () => c.remove(); else c.remove();
+  }
+}
+
+
+
+/* =========================================================
+   E. HELPERS FOR THE CINEMA
+   ========================================================= */
+const pick = a => a[Math.random() * a.length | 0];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+saved.done = saved.done || []; saved.res = saved.res || {};
+const setRes = (k, c, t, miss, extra) => { saved.res[k] = Object.assign({ c, t, miss: miss || [] }, extra || {}); store.set(KEY, saved); };
+const isMuted = () => $('#btnMute').getAttribute('aria-pressed') === 'true';
+let curVoice = null;
+addEventListener('rasikh:vol', () => { if (curVoice) curVoice.volume = LV.v; $$('video').forEach(v => v.volume = LV.v); });
+let started = false, cc = false; const history = [];
+function sizeBook() {
+  const s = arena.querySelector('.screen'); if (!s) return;
+  const w = Math.max(240, Math.min(arena.clientWidth, (arena.clientHeight - 40) * 16 / 9, 760)); s.style.setProperty('--sw', w + 'px');
+}
+$('#btnCC').addEventListener('click', () => { cc = !cc; $('#btnCC').setAttribute('aria-pressed', String(cc)); stage.classList.toggle('cc-off', !cc); Sound.sfx('blip'); const tx = dlg.querySelector('.tx'); if (tx.dataset.full) tx.textContent = cc ? tx.dataset.full : '🔊 · · · · ·'; });
+$('#btnHist').addEventListener('click', () => { $('#hBody').innerHTML = history.length ? history.map(h => `<p><b>${esc(h[0])}:</b> ${esc(h[1])}</p>`).join('') : '<p>Nothing yet. Watch a movie first!</p>'; $('#hist').hidden = false; Sound.sfx('blip'); });
+$('#hClose').addEventListener('click', () => { $('#hist').hidden = true; });
+function focusMode(on) { stage.classList.toggle('focus', !!on); }
+function cast2(l, r) { clearSprites(); if (l) setSprite('L', l[0], l[1]); if (r) setSprite('R', r[0], r[1]); }
+/* play one voice line; the character acts it out; CC shows the words */
+let catchState = null;
+function speak(line) {
+  const [file, who, emo, text] = line, t = TOK;
+  return new Promise(res => {
+    const side = onSide.L === who ? 'L' : onSide.R === who ? 'R' : CAST[who].side;
+    setSprite(side, who, emo);
+    ['L', 'R'].forEach(s => SL[s].classList.toggle('dim', s !== side && !!onSide[s]));
+    emoteFx(side, emo);
+    const nm = dlg.querySelector('.nm'), tx = dlg.querySelector('.tx');
+    nm.textContent = CAST[who].name; tx.dataset.full = text; tx.classList.add('vo'); tx.classList.remove('sys');
+    tx.textContent = cc ? text : '🔊 · · · · ·'; dlg.querySelector('.nx').style.visibility = 'hidden';
+    anim(tx, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    history.push([CAST[who].name, text]);
+    catchState = TARGET.test(text) ? { hit: false } : { none: true };
+    const a = new Audio(A('v-' + file)); a.muted = isMuted(); a.volume = LV.v; curVoice = a;
+    let done = false;
+    const fin = () => { if (done) return; done = true; clearTimeout(to); setTimeout(() => { if (t !== TOK) return; const cs = catchState; catchState = null; res(cs); }, 380); };
+    a.addEventListener('ended', fin); a.addEventListener('error', () => setTimeout(fin, 1200 + text.length * 45));
+    const to = setTimeout(fin, 14000);
+    a.play().catch(() => setTimeout(fin, 1200 + text.length * 45));
+  });
+}
+$('#catch').addEventListener('click', e => {
+  e.stopPropagation(); const r = $('#catch').getBoundingClientRect(), s = stage.getBoundingClientRect();
+  const p = document.createElement('div'); p.className = 'pop'; p.style.left = (r.left - s.left - 40) + 'px'; p.style.top = (r.top - s.top - 40) + 'px';
+  if (catchState && !catchState.none && !catchState.hit) { catchState.hit = true; catchTally.hit++; p.textContent = 'CAUGHT! ✋'; p.style.color = '#7ff0b0'; Sound.sfx('chime'); }
+  else if (catchState && catchState.hit) { p.textContent = 'Got it!'; p.style.color = '#ffe3a1'; Sound.sfx('blip'); }
+  else { catchTally.miss++; p.textContent = 'Not this one!'; p.style.color = '#ffb3a7'; Sound.sfx('no'); }
+  fxL.appendChild(p); anim(p, [{ transform: 'translateY(0) scale(.6)', opacity: 1 }, { transform: 'translateY(-50px) scale(1.1)', opacity: 0 }], { duration: 900 }); setTimeout(() => p.remove(), 950);
+  updCatch();
+});
+let catchTally = { hit: 0, total: 0, miss: 0 };
+function updCatch() { $('#catchCnt').textContent = `✋ ${catchTally.hit}/${catchTally.total}`; }
+function catchOn(on) { $('#catch').classList.toggle('on', on); $('#catchCnt').classList.toggle('on', on); }
+/* the big screen: play a movie clip */
+function playVideo(key, title) {
+  return new Promise(res => {
+    const t = TOK;
+    arena.innerHTML = `<div class="screen"><div class="ttl">🎬 ${esc(title)}</div><video playsinline preload="auto" src="${A(key)}"></video><button class="sk" type="button">⏭ Skip</button></div>`;
+    sizeBook(); focusMode(true);
+    const v = arena.querySelector('video'); v.muted = isMuted(); v.volume = LV.v;
+    let done = false; const fin = () => { if (done) return; done = true; Sound.duck(1); if (t === TOK) res(); };
+    v.addEventListener('ended', fin); v.addEventListener('error', () => { arena.querySelector('.screen').insertAdjacentHTML('beforeend', '<div class="play"><b>🎬 Video can’t play here. Tap to continue ▶</b></div>'); arena.querySelector('.play').onclick = fin; });
+    arena.querySelector('.sk').onclick = () => { v.pause(); fin(); };
+    Sound.duck(0);
+    v.play().catch(() => { const p = document.createElement('button'); p.className = 'play'; p.type = 'button'; p.innerHTML = '<b>▶ PLAY</b>'; arena.querySelector('.screen').appendChild(p); p.onclick = () => { p.remove(); v.play().catch(fin); }; });
+  });
+}
+function titleCard(big, small) {
+  arena.innerHTML = `<div class="screen"><div class="titlecard"><b>${esc(big)}</b><em>${esc(small)}</em></div></div>`; sizeBook();
+  anim(arena.querySelector('.titlecard'), [{ opacity: 0, transform: 'scale(1.1)' }, { opacity: 1, transform: 'none' }], { duration: 500 });
+}
+function ask(q, opts, a) {
+  return new Promise(res => {
+    arena.innerHTML = `<div class="card2" style="text-align:center"><h3>🔍 Case question</h3><div class="qtext">${esc(q)}</div><div class="qrow" id="qr">${opts.map((o, i) => `<button type="button" class="qbtn" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="hint2" id="qh"></div></div>`;
+    focusMode(true); let first = true;
+    $('#qr').onclick = e => { const b = e.target.closest('.qbtn'); if (!b || b.disabled) return;
+      if (+b.dataset.i === a) { b.classList.add('ok'); Sound.sfx('chime'); $$('#qr .qbtn').forEach(x => x.disabled = true); $('#qh').textContent = first ? '✔ Correct!' : '✔ Now you’ve got it!'; setTimeout(() => res(first), 900); }
+      else { first = false; b.classList.add('no'); Sound.sfx('no'); $('#qh').textContent = 'Not quite. Check the 📜 History if you need help!'; } };
+  });
+}
+
+/* =========================================================
+   F. SCREENINGS
+   ========================================================= */
+const hud = $('#hud');
+function drawHud(cur) { hud.innerHTML = CHAPTERS.map((c, i) => `<button type="button" class="pill${i === cur ? ' on' : ''}${saved.done.includes(i) ? ' done' : ''}" data-c="${i}" aria-label="${esc(c[0])}"><b>${saved.done.includes(i) && i !== cur ? '✓' : c[1]}</b><span>${esc(c[0])}</span></button>`).join(''); }
+hud.addEventListener('click', e => { const b = e.target.closest('.pill'); if (b && started) { Sound.sfx('blip'); runFrom(+b.dataset.c); } });
+function markDone(i) { if (!saved.done.includes(i)) saved.done.push(i); store.set(KEY, saved); }
+async function runFrom(i) {
+  const t = ++TOK; advance = null; skipping = false;
+  for (let c = i; c < CH.length; c++) {
+    if (t !== TOK) return;
+    arena.innerHTML = ''; fxL.innerHTML = ''; drawHud(c); talking(true); clearSprites(); catchOn(false); focusMode(false); Sound.duck(1);
+    Sound.music(c === 5 ? 'tense' : 'cinema');
+    if (c === 0 && !saved.opened) { await opening(); if (t !== TOK) return; saved.opened = 1; store.set(KEY, saved); arena.innerHTML = ''; clearSprites(); }
+    await bandTitle(c === 0 ? 'COMING SOON' : c <= 3 ? 'NOW SHOWING' : c === 4 ? 'CASE 4' : 'FINAL CASE', CHAPTERS[c][1] + ' ' + CHAPTERS[c][0]);
+    if (t !== TOK) return;
+    await CH[c]();
+    if (t !== TOK) return;
+    markDone(c);
+  }
+}
+/* ---------- opening: curtains, the jazz tease, Naim forgets the name ---------- */
+async function opening() {
+  const c = $('#curtain'); if (!c) return;
+  Sound.sfx('whoosh');
+  anim(c.children[0], [{ transform: 'translateX(0)' }, { transform: 'translateX(-102%)' }], { duration: 1500, delay: 700, easing: 'cubic-bezier(.6,0,.3,1)' });
+  anim(c.children[1], [{ transform: 'translateX(0)' }, { transform: 'translateX(102%)' }], { duration: 1500, delay: 700, easing: 'cubic-bezier(.6,0,.3,1)' });
+  anim(c.children[2], [{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-90%)' }], { duration: 600, delay: 500 });
+  await new Promise(r => setTimeout(r, RM ? 100 : 2200)); c.remove();
+  talking(true); cast2(['naim', 'neutral'], null);
+  await say(null, null, '🎷 Soft jazz music is playing in the cinema…');
+  await say('uwais', 'shock', 'Wait… THIS is Naim’s music? Soft JAZZ?!');
+  await say('uwais', 'wink', 'I thought you’d play sad emo music! Like… “nobody understands me” music! 😂');
+  await say('arjuna', 'happy', 'Naim has already told me. He listens to jazz when he studies.');
+  setSprite('L', 'naim', 'flustered');
+  await say('naim', 'flustered', 'I-it helps me THINK! Detectives need to think!');
+  await say('uwais', 'excited', 'Awww! Naim is SOFT! 🥹');
+  await say('naim', 'annoyed', '…Screening starts NOW.');
+  const reg = (R && R.name && R.name()) || '';
+  if (!saved.name && reg) { saved.name = reg; store.set(KEY, saved); }
+  const wrong = ['Ahmad', 'Aisyah', 'Daniel', 'Siti'].filter(n => !(saved.name || '').toLowerCase().startsWith(n.toLowerCase()));
+  await say('naim', 'confident', `And you are… ${wrong[0]}. No. ${wrong[1]}? …New kid.`);
+  if (saved.name) {
+    await say('uwais', 'shock', `NAIM! It’s ${saved.name}! We met at Campus!`);
+  } else {
+    await say('uwais', 'shock', 'NAIM! You don’t know their name?!');
+    await say('naim', 'annoyed', 'Fine. Write it on your ticket. 🎟️');
+    saved.name = await ticket(); store.set(KEY, saved); if (R && R.setName && !(R.hasCard && R.hasCard())) R.setName(saved.name); talking(true);
+  }
+  await say('naim', 'cheeky', `${saved.name}. I knew that. I was testing you. 😏`);
+  await say('arjuna', 'thinking', 'Sure you were.');
+}
+function ticket() {
+  return new Promise(res => {
+    arena.innerHTML = `<form class="ticket" id="tk"><div class="stub">ADMIT ONE</div><div class="body"><b>🎟️ NAIM’S CINEMA</b><label for="tIn" style="font:700 14px/1.3 var(--game)">Your name (first name is enough)</label><input id="tIn" maxlength="24" autocomplete="off" placeholder="Type your name"><button class="okb" type="submit">✔ Done</button></div></form>`;
+    prompt('naim', 'annoyed', 'Write your name on the ticket. 🎟️');
+    const f = $('#tk'), inp = $('#tIn'); setTimeout(() => inp.focus(), 60);
+    f.addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim().replace(/[^\p{L}\p{M} .'’-]/gu, '').slice(0, 24); if (!v) { inp.focus(); return; } Sound.sfx('chime'); arena.innerHTML = ''; res(v.split(/\s+/).slice(0, 2).join(' ')); });
+  });
+}
+/* ---------- the trailer ---------- */
+async function trailer() {
+  cast2(['naim', 'explain'], ['uwais', 'neutral']);
+  await say('naim', 'explain', 'Before the movies, two words. Listen for them everywhere.');
+  await say('naim', 'confident', '[[ALREADY]] = it is done. “I’ve already eaten.” ✅');
+  await say('uwais', 'happy', '[[YET]] = not done, or a question! “Have you eaten yet?” “Not yet!” ⏳');
+  const t = TOK; let score = 0; const miss = [];
+  for (const [s, k] of TRAILER) {
+    arena.innerHTML = `<div style="width:min(620px,100%)"><div class="sticker">${esc(s)}</div><div class="posters"><button type="button" class="poster a" data-k="a"><i>✅</i><b>ALREADY</b><small>It is done</small></button><button type="button" class="poster y" data-k="y"><i>⏳</i><b>YET</b><small>Not done, or a question</small></button></div><div class="hint2" id="th" style="color:var(--gold-l);text-align:center"></div></div>`;
+    focusMode(true); prompt('naim', 'neutral', 'Which poster does this sentence belong to? Tap it! 🍿');
+    let first = true;
+    await new Promise(res => { arena.onclick = e => { const p = e.target.closest('.poster'); if (!p) return;
+      if (p.dataset.k === k) { p.classList.add('good'); Sound.sfx('chime'); arena.onclick = null; setTimeout(res, 700); if (first) score++; else miss.push(s + ' → ' + (k === 'a' ? 'ALREADY' : 'YET')); }
+      else { first = false; p.classList.add('bad'); setTimeout(() => p.classList.remove('bad'), 400); Sound.sfx('no'); $('#th').textContent = k === 'y' ? 'Is it a question, or NOT done? → YET' : 'It’s DONE → ALREADY'; } }; });
+    if (t !== TOK) return;
+  }
+  setRes('trailer', score, TRAILER.length, miss);
+  focusMode(false); talking(true);
+  await say('naim', 'cheeky', 'Trailer over. Now… the movies. 🎬');
+}
+/* ---------- the 3 movies ---------- */
+function movie(mi) {
+  return async () => {
+    const M = MOVIES[mi], t = TOK;
+    await playVideo(M.video, M.title); if (t !== TOK) return;
+    focusMode(false); cast2(['naim', 'confident'], null); titleCard(M.em + ' ' + M.title, 'Listen carefully…');
+    talking(true);
+    if (mi === 0) { await say('naim', 'confident', 'Your mission: tap the 🖐️ button every time you HEAR [[already]] or [[yet]].'); await say('naim', 'explain', 'Subtitles are off. Use your ears! (Tap CC if you really need help.)'); }
+    else await say('naim', 'confident', mi === 2 ? 'Last movie. Starring… my twin, apparently. 🙄 Ready your 🖐️!' : 'Same mission. Catch every [[already]] and [[yet]]! 🖐️');
+    if (t !== TOK) return;
+    let replays = 0, best = 0; const total = M.lines.filter(l => TARGET.test(l[3])).length;
+    const playScene = async () => {
+      arena.innerHTML = ''; focusMode(false); cast2(M.cast[0], M.cast[1]); talking(false); advance = null; $('#skip').hidden = true;
+      catchTally = { hit: 0, total, miss: 0 }; updCatch(); catchOn(true); Sound.duck(.1);
+      for (const l of M.lines) { await speak(l); if (t !== TOK) return; }
+      catchOn(false); Sound.duck(1); best = Math.max(best, catchTally.hit);
+    };
+    await playScene(); if (t !== TOK) return;
+    // after the scene: replay or continue
+    while (true) {
+      arena.innerHTML = `<div class="card2" style="text-align:center"><h3>🎞️ Scene finished!</h3><div class="qtext">✋ You caught <b>${catchTally.hit}</b> of <b>${total}</b> “already / yet” lines.</div><div class="qrow"><button type="button" class="qbtn" id="rp">🔁 Watch the scene again</button><button type="button" class="qbtn" id="go" style="background:var(--gold-l)">Next: questions ▶</button></div></div>`;
+      focusMode(true); Sound.sfx(catchTally.hit >= total - 1 ? 'fanfare' : 'chime');
+      prompt('naim', catchTally.hit >= total - 1 ? 'confident' : 'explain', catchTally.hit >= total - 1 ? 'Sharp ears. Not bad at all.' : 'Watch again if you want. Listening twice is smart.');
+      const choice = await new Promise(res => { $('#rp').onclick = () => res('r'); $('#go').onclick = () => res('g'); });
+      if (t !== TOK) return;
+      if (choice === 'g') break;
+      replays++; focusMode(false); arena.innerHTML = ''; await playScene(); if (t !== TOK) return;
+    }
+    let score = 0; const miss = [];
+    for (const [q, opts, a] of M.qs) { const ok = await ask(q, opts, a); if (t !== TOK) return; if (ok) score++; else miss.push(q + ' → ' + opts[a]); }
+    setRes(M.id, score, M.qs.length, miss, { caught: best, targets: total, replays });
+    focusMode(false); cast2(['naim', 'cheeky'], mi === 1 ? ['uwais', 'embarrassed'] : mi === 2 ? ['pilot', 'happy'] : ['uwais', 'happy']); talking(true);
+    if (mi === 0) await say('uwais', 'happy', 'My lucky spoon is in my bag RIGHT NOW. 🥄');
+    if (mi === 1) { await say('naim', 'cheeky', 'You tasted the sambal TWICE?'); await say('uwais', 'embarrassed', '…Three times. Don’t tell Chef Aina. 🤫'); }
+    if (mi === 2) { await say('naim', 'annoyed', 'Fine. We look a LITTLE alike. But I’m cooler. 😎'); await say('pilot', 'happy', 'Ha ha! See you in the cockpit, Captain Naim! ✈️'); }
+  };
+}
+/* ---------- Case 4: Uwais's To-Do List ---------- */
+async function todo() {
+  cast2(['naim', 'annoyed'], ['uwais', 'excited']);
+  await say('naim', 'annoyed', 'Case 4. Uwais made a… to-do list?! 🤨');
+  await say('uwais', 'excited', 'For the school trip tomorrow! Listen… then tick each job.');
+  await say('naim', 'explain', '✅ = already done. ⏳ = not done yet.');
+  const t = TOK, ans = {};
+  const draw = () => {
+    arena.innerHTML = `<div class="card2"><h3>📝 Uwais’s To-Do List</h3><ul class="todo" id="tl">${TODO.items.map((it, i) => `<li data-i="${i}"><span>${esc(it[3])}</span><div class="tg"><button type="button" data-v="a" aria-pressed="${ans[i] === 'a'}">✅</button><button type="button" data-v="y" aria-pressed="${ans[i] === 'y'}">⏳</button></div></li>`).join('')}</ul>
+      <div class="qrow" style="margin-top:12px"><button type="button" class="lbtn" id="lis">🔊 Listen again</button><button type="button" class="qbtn" id="chk" style="background:var(--gold-l)">✔ Check</button></div><div class="hint2" id="hh"></div></div>`;
+    focusMode(true);
+    $('#tl').onclick = e => { const b = e.target.closest('.tg button'); if (!b) return; const i = +b.closest('li').dataset.i; ans[i] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); Sound.sfx('tick'); };
+  };
+  let replays = 0, heard = false;
+  const listen = async () => {
+    arena.innerHTML = ''; focusMode(false); talking(false); $('#skip').hidden = true; Sound.duck(.1);
+    await speak(TODO.intro); for (const it of TODO.items) { if (t !== TOK) return; await speak(['' + it[0], 'uwais', it[1], it[2]]); }
+    Sound.duck(1);
+    if (!heard && t === TOK) { heard = true; talking(true); await say('naim', 'annoyed', '…Did you just call yourself HANDSOME? 🙄'); await say('uwais', 'proud', 'Detectives must tell the truth! 😎'); }
+  };
+  draw(); await listen(); if (t !== TOK) return;
+  draw(); prompt('naim', 'neutral', 'Tick ✅ or ⏳ for each job, then press Check.');
+  const score = await new Promise(res => {
+    const wire = () => {
+      $('#lis').onclick = async () => { replays++; await listen(); if (t !== TOK) return; draw(); wire(); prompt('naim', 'neutral', 'Tick ✅ or ⏳ for each job, then press Check.'); };
+      $('#chk').onclick = () => {
+        if (Object.keys(ans).length < TODO.items.length) { Sound.sfx('no'); $('#hh').textContent = 'Tick every job first!'; return; }
+        let s = 0; $$('#tl li').forEach((li, i) => { const ok = ans[i] === TODO.items[i][4]; if (ok) s++; li.classList.add(ok ? 'ok' : 'no'); });
+        Sound.sfx(s >= 4 ? 'fanfare' : 'chime'); $('#hh').textContent = `${s} out of 5 correct!`; $$('#tl button').forEach(b => b.disabled = true);
+        $('#chk').textContent = 'Next ▶'; $('#chk').onclick = () => res(s);
+      };
+    };
+    wire();
+  });
+  if (t !== TOK) return;
+  setRes('todo', score, TODO.items.length, TODO.items.filter((it, i) => ans[i] !== it[4]).map(it => it[2]), { replays });
+  focusMode(false); talking(true);
+  cast2(['naim', 'neutral'], ['uwais', score >= 4 ? 'happy' : 'embarrassed']);
+  await say('uwais', score >= 4 ? 'happy' : 'embarrassed', score >= 4 ? 'Perfect! But… I still need snacks. 🍫' : 'Close! I still need snacks AND Mum’s signature. Remember?');
+}
+/* ---------- the Interrogation Room (Tense song) ---------- */
+async function interrogation() {
+  cast2(['naim', 'arguing'], null);
+  await say('naim', 'arguing', 'Final case. The INTERROGATION ROOM. 🔦');
+  await say('naim', 'confident', 'Each suspect says ONE line. Listen… then answer my question.');
+  const t = TOK; let score = 0, replays = 0; const miss = [];
+  for (let i = 0; i < INTERRO.length; i++) {
+    const [file, who, emo, text, q, opts, a] = INTERRO[i];
+    arena.innerHTML = `<div class="interro"><div class="card2" style="text-align:center;max-width:560px"><h3>🔦 Suspect ${i + 1} of 5</h3><div class="qtext" style="opacity:.6">Listen…</div></div></div>`;
+    focusMode(false); cast2([who, emo], ['naim', 'confident']); talking(false); $('#skip').hidden = true;
+    Sound.duck(.1); await speak([file, who, emo, text]); Sound.duck(1); if (t !== TOK) return;
+    const ok = await new Promise(res => {
+      arena.innerHTML = `<div class="interro"><div class="card2" style="text-align:center;max-width:560px"><h3>🔦 Suspect ${i + 1} of 5</h3><div class="qtext">${esc(q)}</div><div class="qrow" id="qr">${opts.map((o, k) => `<button type="button" class="qbtn" data-i="${k}">${esc(o)}</button>`).join('')}</div><div class="qrow" style="margin-top:10px"><button type="button" class="lbtn" id="again">🔊 Listen again</button></div><div class="hint2" id="qh"></div></div></div>`;
+      focusMode(true); prompt('naim', 'confident', 'Your answer, detective?');
+      let first = true;
+      $('#again').onclick = async () => { replays++; focusMode(false); Sound.duck(.1); await speak([file, who, emo, text]); Sound.duck(1); focusMode(true); prompt('naim', 'confident', 'Your answer, detective?'); };
+      $('#qr').onclick = e => { const b = e.target.closest('.qbtn'); if (!b || b.disabled) return;
+        if (+b.dataset.i === a) { b.classList.add('ok'); Sound.sfx('chime'); flash(.25, 200); $$('#qr .qbtn').forEach(x => x.disabled = true); $('#qh').textContent = first ? 'CORRECT! ✔' : '✔ Got it.'; setTimeout(() => res(first), 900); }
+        else { first = false; b.classList.add('no'); Sound.sfx('no'); $('#qh').textContent = 'Hmm… listen again!'; } };
+    });
+    if (t !== TOK) return;
+    if (ok) score++; else miss.push(`“${text}” → ${opts[a]}`);
+  }
+  setRes('interro', score, INTERRO.length, miss, { replays });
+  Sound.music('cinema');
+  focusMode(true); results();
+  cast2(['naim', 'cheeky'], ['uwais', 'excited']); talking(true);
+  await say('naim', score >= 4 ? 'cheeky' : 'explain', score >= 4 ? `Case closed. ${saved.name || 'Detective'}, you have SHARP EARS. 👂` : 'Case… almost closed. Watch the movies again and try once more!');
+  await say('uwais', 'excited', 'Can we play Naim’s sad jazz again? 🎷');
+  await say('naim', 'flustered', 'It’s NOT sad!');
+}
+function totals() {
+  const keys = ['trailer', 'm1', 'm2', 'm3', 'todo', 'interro']; let c = 0, t = 0, miss = [], caught = 0, targets = 0, replays = 0;
+  keys.forEach(k => { const r = saved.res[k]; if (!r) return; c += r.c; t += r.t; miss = miss.concat(r.miss || []); caught += r.caught || 0; targets += r.targets || 0; replays += r.replays || 0; });
+  return { c, t, miss, caught, targets, replays };
+}
+function results() {
+  const T = totals(), it = saved.res.interro || { c: 0, t: 5 }, pct = T.t ? T.c / T.t : 0, stars = pct >= .85 ? 3 : pct >= .65 ? 2 : pct >= .4 ? 1 : 0;
+  saved.plays = (saved.plays || 0) + 1; store.set(KEY, saved);
+  if (R) { R.record('screening', { score: T.c, total: T.t, done: true, extra: { interrogation: it.c, caught: T.caught, targets: T.targets, replays: T.replays, stars } }); R.badge('sharp-ears', 'Sharp Ears'); }
+  const row = k => saved.res[k] ? `${saved.res[k].c}/${saved.res[k].t}` : '–';
+  arena.innerHTML = `<div class="res"><h3>${it.c >= 4 ? '👂 SHARP EARS!' : '💪 KEEP LISTENING!'}</h3><div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}">⭐</span>`).join('')}</div>
+    <div class="kpis"><div class="kpi"><b>${it.c}/5</b><small>Interrogation</small></div><div class="kpi"><b>${(saved.res.m1 ? saved.res.m1.c : 0) + (saved.res.m2 ? saved.res.m2.c : 0) + (saved.res.m3 ? saved.res.m3.c : 0)}/6</b><small>Movie questions</small></div><div class="kpi"><b>${row('todo')}</b><small>To-Do List</small></div><div class="kpi"><b>${row('trailer')}</b><small>Trailer</small></div><div class="kpi"><b>✋ ${T.caught}/${T.targets}</b><small>Words caught</small></div><div class="kpi"><b>🔁 ${T.replays}</b><small>Replays used</small></div></div>
+    <div class="mist"><h4>📝 Mistakes to review</h4>${T.miss.length ? `<ul>${T.miss.slice(0, 8).map(m => `<li>✔ <b>${esc(m)}</b></li>`).join('')}</ul>` : '<p style="margin:0;color:#7ff0b0;font:700 15px/1.3 var(--game)">No mistakes. Amazing! 🎉</p>'}</div>
+    <div class="row"><a class="big" id="goNext" href="#">Interview Chamber ▶</a><button class="ghost" type="button" id="again">🔁 Watch again</button></div></div>`;
+  anim(arena.querySelector('.res'), [{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
+  Sound.sfx(stars >= 2 ? 'fanfare' : 'chime'); if (stars >= 2) confetti(80);
+  if (R) R.link($('#goNext'), 'interview', msg); else $('#goNext').addEventListener('click', e => e.preventDefault());
+  $('#again').onclick = () => runFrom(0);
+}
+const CH = [trailer, movie(0), movie(1), movie(2), todo, interrogation];
+
+/* =========================================================
+   G. TEACHER MODE
+   ========================================================= */
+function dashHTML() {
+  const T = totals(), R6 = saved.res, nm = { trailer: 'Trailer (already/yet)', m1: 'Movie 1 questions', m2: 'Movie 2 questions', m3: 'Movie 3 questions', todo: 'To-Do List', interro: 'Interrogation Room' };
+  return `<h4>📊 Evaluation Dashboard (this device)</h4><div class="dashk">${Object.keys(nm).map(k => `<div class="kpi"><b>${R6[k] ? R6[k].c + '/' + R6[k].t : '–'}</b><small>${nm[k]}</small></div>`).join('')}<div class="kpi"><b>✋ ${T.caught}/${T.targets}</b><small>Words caught (Catch it!)</small></div><div class="kpi"><b>🔁 ${T.replays}</b><small>Replays used</small></div><div class="kpi"><b>${T.c}/${T.t || 24}</b><small>Total (first try)</small></div></div>
+    <p style="margin:10px 0 4px"><b>Mistakes to review:</b></p>${T.miss.length ? `<ul>${T.miss.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p style="margin:0">None yet.</p>'}
+    <p class="src">Results are saved on this device and appear in Student Records.</p>`;
+}
+const DRAWERS = [
+  ['📋', 'DSKP & Learning Objective', '1.2.2 · 1.2.5', () => `<h4>📋 DSKP & Learning Objective</h4><div class="lcards"><article class="lcard"><header><i>👂</i>Listening · already & yet<small>Screening Room<br>Pupil’s Book p. 52</small></header><dl>
+    <dt>Content Standard</dt><dd><b>Main:</b> 1.2 Understand meaning in a variety of familiar contexts<br><b>Complementary:</b> 1.2 Understand meaning in a variety of familiar contexts</dd>
+    <dt>Learning Standard</dt><dd><b>Main:</b> 1.2.2 Understand with little or no support specific information and details of longer simple texts on a range of familiar topics<br><b>Complementary:</b> 1.2.5 Understand more complex supported questions</dd>
+    <dt>Language focus</dt><dd>Present perfect statements, negatives and questions with <i>already</i> and <i>yet</i></dd>
+    <dt>Objective</dt><dd>By the end of the lesson, pupils will be able to identify at least 4 out of 5 specific details in a dialogue and answer questions using <i>already</i> and <i>yet</i>.</dd>
+    <dt>Success criteria</dt><dd>“I can listen for already and yet.”</dd></dl></article></div>`],
+  ['📚', 'Learning Materials & Approach', 'Before · while · after listening', () => `<h4>📚 Learning Materials & Approach</h4><div class="rsec">
+    <div class="rbox"><h5>📚 Materials</h5><ul><li>3 short AI-animated movie openings starring the Kolej Rasikh characters</li><li>33 voiced dialogue lines (character voices)</li><li>Subtitles (CC) and a History log</li><li>Already / Yet posters, a to-do list, question cards</li><li>Soft jazz cinema music and a tense finale track</li></ul></div>
+    <div class="rbox"><h5>🧭 Approach</h5><ul><li>Pre-listening: the trailer sets up already vs yet</li><li>While-listening: “Catch it!” word spotting with subtitles off</li><li>Post-listening: detail questions and a to-do list</li><li>Replay and CC give support without giving the answer away</li><li>Visual-novel storytelling keeps pupils engaged</li></ul></div></div>`],
+  ['🎮', 'Activities & Assessment', '6 screenings', () => `<h4>🎮 Activities & Assessment</h4><div class="rsec">
+    <div class="rbox"><h5>🎮 Activities</h5><ul><li>Trailer: sort 3 sentences into ALREADY / YET</li><li>Movies 1–3: watch, listen, tap 🖐️ on already/yet, answer 2 questions each</li><li>Uwais’s To-Do List: listen and tick ✅ / ⏳ (5 items)</li><li>Interrogation Room: 5 one-line listening questions</li></ul></div>
+    <div class="rbox"><h5>✅ Assessment</h5><ul><li>Interrogation Room: target 4 out of 5</li><li>First-try accuracy on 24 items</li><li>Word spotting: lines caught vs. total</li><li>Replays used (shows how much support was needed)</li><li>Stars and “Mistakes to review”</li></ul></div></div>`],
+  ['📊', 'Evaluation Dashboard', 'Results on this device', dashHTML]
+];
+function buildCabinet() {
+  const cab = $('#cabinet');
+  cab.innerHTML = DRAWERS.map((d, i) => `<div class="drawer" data-i="${i}"><button type="button" class="dfront" aria-expanded="false"><span class="lab"><i>${d[0]}</i>${esc(d[1])}<small>${esc(d[2])}</small></span><span class="hd" aria-hidden="true"></span></button><div class="dbody"></div></div>`).join('');
+  cab.addEventListener('click', e => {
+    const f = e.target.closest('.dfront'); if (!f) return;
+    const dr = f.parentNode, open = !dr.classList.contains('open');
+    $$('.drawer').forEach(x => { x.classList.remove('open'); x.querySelector('.dfront').setAttribute('aria-expanded', 'false'); });
+    Sound.sfx(open ? 'whoosh' : 'blip');
+    if (open) { dr.querySelector('.dbody').innerHTML = DRAWERS[+dr.dataset.i][3](); dr.classList.add('open'); f.setAttribute('aria-expanded', 'true'); setTimeout(() => dr.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), 60); }
+  });
+}
+buildCabinet();
+
+/* =========================================================
+   H. MODES, NAV, START (no start button: the curtains open by themselves)
+   ========================================================= */
+const msg = t => { const m = $('#msg'); m.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => m.textContent = '', 4000); };
+function setMode(m) {
+  $('#mPupil').setAttribute('aria-pressed', String(m === 'pupil')); $('#mTeacher').setAttribute('aria-pressed', String(m === 'teacher'));
+  $('#pupil').hidden = m !== 'pupil'; $('#teacher').hidden = m !== 'teacher';
+  if (m === 'pupil') layout();
+  scrollTo({ top: 0, behavior: 'auto' });
+}
+$('#mPupil').addEventListener('click', () => { Sound.sfx('blip'); setMode('pupil'); });
+$('#mTeacher').addEventListener('click', () => { Sound.sfx('blip'); setMode('teacher'); });
+$('#btnPreview').addEventListener('click', () => { Sound.sfx('blip'); setMode('pupil'); });
+const PLACES = [['intro', '🏰 Main Gate'], ['admissions', '🎓 Admissions'], ['academic', '📜 Academic Office'], ['campus', '🗺️ Campus'], ['town', '🏘️ Rasikh Town'], ['knowledge', '🏛️ Knowledge Hall'], ['screening', '🎬 Screening Room'], ['interview', '🎤 Interview Chamber'], ['records', '📊 Student Records'], ['feedback', '💌 Suggestion Box'], ['archives', '📚 Archives']];
+['#places', '#places2'].forEach(sel => {
+  const box = $(sel);
+  box.innerHTML = PLACES.map(p => `<a href="#" data-id="${p[0]}"${p[0] === 'screening' ? ' class="cur" aria-current="page"' : ''}>${p[1]}</a>`).join('');
+  box.querySelectorAll('a').forEach(a => { if (a.dataset.id === 'screening') a.addEventListener('click', e => { e.preventDefault(); $('#mapSheet').hidden = true; }); else if (R) R.link(a, a.dataset.id, msg); else a.addEventListener('click', e => { e.preventDefault(); msg('Open this page from the website menu.'); }); });
+});
+if (R) { R.link($('#navPrev'), 'knowledge', msg); R.link($('#navNext'), 'interview', msg); }
+$('#btnMap').addEventListener('click', () => { Sound.sfx('blip'); $('#mapSheet').hidden = false; });
+$('#mapClose').addEventListener('click', () => { $('#mapSheet').hidden = true; });
+$('#mapSheet').addEventListener('click', e => { if (e.target.id === 'mapSheet') $('#mapSheet').hidden = true; });
+let firstTap = false;
+const onFirst = () => { if (firstTap) return; firstTap = true; Sound.ensure(); Sound.music(TOK && arena.querySelector('.interro') ? 'tense' : 'cinema'); };
+addEventListener('pointerdown', onFirst, { capture: true }); addEventListener('keydown', onFirst, { capture: true });
+if (R) R.visit('screening');
+layout(); drawHud(-1);
+window.__sSound = () => Sound.state();
+window.__sState = () => saved;
+started = true;
+const next = saved.done.length >= CH.length ? 0 : CH.findIndex((_, i) => !saved.done.includes(i));
+if (saved.opened) $('#curtain').remove();
+setTimeout(() => runFrom(Math.max(0, next)), 300);
+})();
+</script>
+</body>
+</html>
