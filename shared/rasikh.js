@@ -174,6 +174,13 @@ const Rasikh = {
   setClass(c) { c = String(c || '').trim().slice(0, 20); if (c) write('kolejRasikh.cls', c); return c; },
   className() { const s = read(K.student); return (s && s.cls) || read('kolejRasikh.cls') || ''; },
   sheet() { return SETTINGS.sheetUrl; },
+  /* Suggestion Box: send tap-only survey answers to the Feedback tab */
+  feedback(ratings, who) {
+    if (!SETTINGS.sheetUrl || !window.fetch) return false;
+    const row = { type: 'feedback', name: anyName(), cls: clsNow(), who: who || (read(K.student) ? 'pupil' : 'visitor'), ratings: ratings || {}, comment: '' };
+    fetch(SETTINGS.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }).catch(() => {});
+    return true;
+  },
   HOUSES,
   house(c) { return HOUSES.find(h => h.id === c) || null; },
   hasCard() { return !!read(K.student); },
