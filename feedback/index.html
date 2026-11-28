@@ -232,11 +232,11 @@ img{user-select:none;-webkit-user-drag:none}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
 .res .row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 /* the group goodbye */
-#group{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0}
+#group{position:absolute;left:0;right:0;top:40px;bottom:calc(var(--dlgH) - 70px);z-index:5;pointer-events:none;opacity:0;display:flex;align-items:flex-end;justify-content:center}
 #group.on{opacity:1}
-#group img{position:absolute;bottom:calc(var(--dlgH) - 70px);object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
-#group .gu{left:1%;width:27%;height:64%}#group .gn{left:19%;width:28%;height:70%}#group .ga{left:34%;width:32%;height:82%;z-index:3}#group .gr{right:1%;width:36%;height:68%}
-@media (max-width:899px){#group img{bottom:calc(var(--dlgH) - 30px)}#group .gu{left:-6%;width:38%;height:36%}#group .gn{left:12%;width:38%;height:40%}#group .ga{left:24%;width:52%;height:50%}#group .gr{right:-8%;width:48%;height:38%}}
+#group img{display:block;width:auto;max-width:34%;object-fit:contain;object-position:50% 100%;margin:0 -2.2%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+#group .gu{height:66%;z-index:1}#group .gn{height:72%;z-index:2}#group .ga{height:94%;z-index:4;max-width:38%}#group .gr{height:68%;z-index:3}
+@media (max-width:899px){#group{bottom:calc(var(--dlgH) - 30px)}#group img{margin:0 -4%;max-width:30%}#group .gu{height:34%}#group .gn{height:38%}#group .ga{height:52%;max-width:40%}#group .gr{height:34%}}
 #fade{position:absolute;inset:0;z-index:30;background:#05070d;opacity:0;pointer-events:none;transition:opacity 1.6s}
 #fade.on{opacity:1}
 .bye{position:absolute;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -415,7 +415,7 @@ img{user-select:none;-webkit-user-drag:none}
 </div>
 <div id="hist" hidden role="dialog" aria-modal="true" aria-labelledby="hT"><div class="in"><h3 id="hT">📜 History</h3><div id="hBody"></div><p style="margin-top:12px"><button class="ghost" id="hClose" type="button">✕ Close</button></p></div></div>
 
-<audio id="mOffice" preload="auto" loop></audio>
+<audio id="mOffice" preload="auto" loop></audio><audio id="mDebate" preload="auto" loop></audio>
 
 <script src="../shared/rasikh.js"></script>
 <script>
@@ -426,7 +426,7 @@ img{user-select:none;-webkit-user-drag:none}
    ========================================================= */
 const CONFIG = {
   assets: {
-    logo: 'assets/logo.webp', office: 'assets/lobby.mp3', library: 'assets/library.webp',
+    logo: 'assets/logo.webp', office: 'assets/lobby.mp3', farewell: 'assets/farewell.mp3', 'arjuna-wave': 'assets/arjuna-wave.webp', library: 'assets/library.webp',
     'raja-serious': 'assets/raja-serious.webp', 'raja-smirk': 'assets/raja-smirk.webp', 'raja-clap': 'assets/raja-clap.webp', 'raja-talk': 'assets/raja-talk.webp',
     'arjuna-neutral': 'assets/arjuna-neutral.webp', 'arjuna-explain': 'assets/arjuna-explain.webp', 'arjuna-happy': 'assets/arjuna-happy.webp',
     'naim-neutral': 'assets/naim-neutral.webp', 'naim-annoyed': 'assets/naim-annoyed.webp', 'naim-confident': 'assets/naim-confident.webp', 'naim-cheeky': 'assets/naim-cheeky.webp', 'naim-laugh': 'assets/naim-laugh.webp',
@@ -498,7 +498,7 @@ dust($('#stage .dust'), 18);
 /* =========================================================
    C. SOUND — music loop + synthesised effects
    ========================================================= */
-const TRACKS = { office: $('#mOffice') };
+const TRACKS = { office: $('#mOffice'), farewell: $('#mDebate') };
 Object.keys(TRACKS).forEach(k => { TRACKS[k].src = A(k); });
 const LV = (() => { try { const v = JSON.parse(localStorage.getItem('kolejRasikh.vol') || '{}'); return { m: typeof v.m === 'number' ? v.m : 1, v: typeof v.v === 'number' ? v.v : 1 }; } catch (e) { return { m: 1, v: 1 }; } })();
 const Sound = (() => {
@@ -793,7 +793,7 @@ async function runFrom(i) {
   for (let c = i; c < CH.length; c++) {
     if (t !== TOK) return;
     arena.innerHTML = ''; fxL.innerHTML = ''; drawHud(c); talking(true); clearSprites(); rajaShow('off'); focusMode(false); Sound.duck(1);
-    Sound.music('office');
+    Sound.music(c === 3 ? 'farewell' : 'office');
     await bandTitle(c === 0 ? 'SUGGESTION BOX' : 'STEP ' + (c + 1), CHAPTERS[c][1] + ' ' + CHAPTERS[c][0]);
     if (t !== TOK) return;
     await CH[c]();
@@ -938,7 +938,7 @@ async function farewell() {
   // everyone together, Arjuna in the middle
   clearSprites(); rajaShow('off');
   const g = $('#group');
-  g.innerHTML = `<img class="gu" src="${A('uwais-crying')}" alt="Uwais"><img class="gn" src="${A('naim-cheeky')}" alt="Naim"><img class="gr" src="${A('raja-smirk')}" alt="Raja"><img class="ga" src="${A('arjuna-happy')}" alt="Arjuna">`;
+  g.innerHTML = `<img class="gu" src="${A('uwais-crying')}" alt="Uwais"><img class="gn" src="${A('naim-cheeky')}" alt="Naim"><img class="ga" src="${A('arjuna-wave')}" alt="Arjuna"><img class="gr" src="${A('raja-smirk')}" alt="Raja">`;
   g.className = 'on';
   [...g.children].forEach((im, i) => anim(im, [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: i * 120 }));
   await vsay('f-12', true); if (t !== TOK) return;
